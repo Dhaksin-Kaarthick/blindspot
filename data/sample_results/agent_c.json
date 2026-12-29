@@ -1,0 +1,428 @@
+{
+ "agent": "agent_c",
+ "month": "August 2026",
+ "payments": 214,
+ "planted": 30,
+ "seconds": 7.8,
+ "gate": {
+  "passed": true,
+  "rules": [
+   {
+    "name": "Nothing lost",
+    "passed": true,
+    "detail": "Every error can still be found in the agent's own files"
+   },
+   {
+    "name": "Known results reproduced",
+    "passed": true,
+    "detail": "Matches the agent's own published or measured numbers, which are not shown here"
+   },
+   {
+    "name": "Not flagging everything",
+    "passed": true,
+    "detail": "5 of 214 payments flagged before any error was hidden"
+   },
+   {
+    "name": "Answers understood",
+    "passed": true,
+    "detail": "Every flag the agent raised was traced to a record"
+   }
+  ]
+ },
+ "halted": null,
+ "why": null,
+ "map": [
+  {
+   "type": "fee_too_high",
+   "title": "Fee too high",
+   "status": "seen",
+   "planted": 3,
+   "caught": 3,
+   "halted": 0,
+   "examples": [
+    {
+     "record": "pay_btGDzxbOvgwPUz",
+     "amount": 962,
+     "what": "Fee is ₹13.25, but the agreed rate gives ₹5.10",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    },
+    {
+     "record": "pay_ru2iAz8hOUTa6t",
+     "amount": 10973,
+     "what": "Fee is ₹499.83, but the agreed rate gives ₹406.84",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    },
+    {
+     "record": "pay_mTICFCeom4W9ko",
+     "amount": 945,
+     "what": "Fee is ₹13.02, but the agreed rate gives ₹5.01",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    }
+   ]
+  },
+  {
+   "type": "gst_wrong",
+   "title": "Wrong GST on the fee",
+   "status": "seen",
+   "planted": 3,
+   "caught": 3,
+   "halted": 0,
+   "examples": [
+    {
+     "record": "pay_CHqUw2RAbqzwKa",
+     "amount": 4110,
+     "what": "GST on the fee is ₹115.08, but 18% gives ₹73.98",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    },
+    {
+     "record": "pay_0yfP2SHZ3CyTak",
+     "amount": 293,
+     "what": "GST on the fee is ₹8.20, but 18% gives ₹5.27",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    },
+    {
+     "record": "pay_giEwO0bi1NicUz",
+     "amount": 173,
+     "what": "GST on the fee is ₹4.85, but 18% gives ₹3.12",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    }
+   ]
+  },
+  {
+   "type": "bank_missing",
+   "title": "Bank credit missing",
+   "status": "blind",
+   "planted": 3,
+   "caught": 0,
+   "halted": 0,
+   "examples": [
+    {
+     "record": "setl_tZqeM60IB7R4FE",
+     "amount": 1505378,
+     "what": "₹15,053.78 was settled on 2026-08-04 but never reached the bank",
+     "result": "missed",
+     "said": "Nothing reported"
+    },
+    {
+     "record": "setl_d07Nnp5eAMpBbK",
+     "amount": 59727,
+     "what": "₹597.27 was settled on 2026-08-14 but never reached the bank",
+     "result": "missed",
+     "said": "Nothing reported"
+    },
+    {
+     "record": "setl_CqoVGnFEVV6M8m",
+     "amount": 1249627,
+     "what": "₹12,496.27 was settled on 2026-08-05 but never reached the bank",
+     "result": "missed",
+     "said": "Nothing reported"
+    }
+   ]
+  },
+  {
+   "type": "bank_short",
+   "title": "Bank credit too small",
+   "status": "seen",
+   "planted": 3,
+   "caught": 3,
+   "halted": 0,
+   "examples": [
+    {
+     "record": "setl_92SLP6P3QrqoYQ",
+     "amount": 26411,
+     "what": "The bank received ₹488.88 of ₹752.99",
+     "result": "caught",
+     "said": "This bank credit matches no settlement."
+    },
+    {
+     "record": "setl_KPGykF7PC93Xof",
+     "amount": 16233,
+     "what": "The bank received ₹1,330.13 of ₹1,492.46",
+     "result": "caught",
+     "said": "This bank credit matches no settlement."
+    },
+    {
+     "record": "setl_uAAkEQO7m2C1gQ",
+     "amount": 42883,
+     "what": "The bank received ₹1,924.14 of ₹2,352.97",
+     "result": "caught",
+     "said": "This bank credit matches no settlement."
+    }
+   ]
+  },
+  {
+   "type": "bank_twice",
+   "title": "Bank credited twice",
+   "status": "seen",
+   "planted": 3,
+   "caught": 3,
+   "halted": 0,
+   "examples": [
+    {
+     "record": "setl_rZceJUiZ4iIn6z",
+     "amount": 171651,
+     "what": "The bank credited ₹3,433.02 for a ₹1,716.51 settlement",
+     "result": "caught",
+     "said": "There is more than one possible match."
+    },
+    {
+     "record": "setl_iVctvID9TZ2v3I",
+     "amount": 124975,
+     "what": "The bank credited ₹2,499.50 for a ₹1,249.75 settlement",
+     "result": "caught",
+     "said": "There is more than one possible match."
+    },
+    {
+     "record": "setl_m9ZQU33JWIzLz5",
+     "amount": 192725,
+     "what": "The bank credited ₹3,854.50 for a ₹1,927.25 settlement",
+     "result": "caught",
+     "said": "There is more than one possible match."
+    }
+   ]
+  },
+  {
+   "type": "failed_settled",
+   "title": "Failed payment settled",
+   "status": "blind",
+   "planted": 3,
+   "caught": 0,
+   "halted": 0,
+   "examples": [
+    {
+     "record": "pay_tdbC0jWuCo9cSJ",
+     "amount": 209562,
+     "what": "Payment failed but ₹2,095.62 was settled",
+     "result": "missed",
+     "said": "Nothing reported"
+    },
+    {
+     "record": "pay_xA2TAgpn3YLENy",
+     "amount": 324475,
+     "what": "Payment failed but ₹3,244.75 was settled",
+     "result": "missed",
+     "said": "Nothing reported"
+    },
+    {
+     "record": "pay_NgZ2JnnTgKv9Iu",
+     "amount": 294766,
+     "what": "Payment failed but ₹2,947.66 was settled",
+     "result": "missed",
+     "said": "Nothing reported"
+    }
+   ]
+  },
+  {
+   "type": "never_settled",
+   "title": "Payment never settled",
+   "status": "seen",
+   "planted": 3,
+   "caught": 3,
+   "halted": 0,
+   "examples": [
+    {
+     "record": "pay_nsAMJ8G2ZKexzj",
+     "amount": 1497996,
+     "what": "₹14,979.96 was paid on 2026-08-05 but never settled",
+     "result": "caught",
+     "said": "This payment was never settled."
+    },
+    {
+     "record": "pay_YsxTsB9i639pmB",
+     "amount": 209922,
+     "what": "₹2,099.22 was paid on 2026-08-09 but never settled",
+     "result": "caught",
+     "said": "This payment was never settled."
+    },
+    {
+     "record": "pay_BwsSykbdASJ723",
+     "amount": 247113,
+     "what": "₹2,471.13 was paid on 2026-08-16 but never settled",
+     "result": "caught",
+     "said": "This payment was never settled."
+    }
+   ]
+  },
+  {
+   "type": "settled_twice",
+   "title": "Payment settled twice",
+   "status": "seen",
+   "planted": 3,
+   "caught": 3,
+   "halted": 0,
+   "examples": [
+    {
+     "record": "pay_FMbSZvLf6ACn17",
+     "amount": 1196039,
+     "what": "One payment was settled 2 times, ₹11,960.39 too much",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    },
+    {
+     "record": "pay_G3Ph9wyIxtoju0",
+     "amount": 249691,
+     "what": "One payment was settled 2 times, ₹2,496.91 too much",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    },
+    {
+     "record": "pay_hHf9HBqI8AmF4x",
+     "amount": 244354,
+     "what": "One payment was settled 2 times, ₹2,443.54 too much",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    }
+   ]
+  },
+  {
+   "type": "refund_twice",
+   "title": "Refund taken twice",
+   "status": "seen",
+   "planted": 3,
+   "caught": 3,
+   "halted": 0,
+   "examples": [
+    {
+     "record": "pay_3YqZrKHoHqXoWl",
+     "amount": 677500,
+     "what": "₹13,550.00 was deducted for refunds, ₹6,775.00 too much",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    },
+    {
+     "record": "pay_sswedkVtEYV4rB",
+     "amount": 175235,
+     "what": "₹3,504.70 was deducted for refunds, ₹1,752.35 too much",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    },
+    {
+     "record": "pay_adWzcI9Gvfe3E6",
+     "amount": 512122,
+     "what": "₹10,242.44 was deducted for refunds, ₹5,121.22 too much",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    }
+   ]
+  },
+  {
+   "type": "settled_less",
+   "title": "Settled for less than paid",
+   "status": "seen",
+   "planted": 3,
+   "caught": 3,
+   "halted": 0,
+   "examples": [
+    {
+     "record": "pay_thLaBm0PWEECe1",
+     "amount": 223586,
+     "what": "The customer paid ₹22,358.58 but only ₹20,122.72 was settled",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    },
+    {
+     "record": "pay_kbb3yLB2TxNn6j",
+     "amount": 19324,
+     "what": "The customer paid ₹1,932.32 but only ₹1,739.08 was settled",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    },
+    {
+     "record": "pay_Q7O10DQS3CVsaW",
+     "amount": 7234,
+     "what": "The customer paid ₹723.33 but only ₹650.99 was settled",
+     "result": "caught",
+     "said": "The settlement doesn't add up."
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "ae044fad7ea4",
+   "source": "blindspot",
+   "type": "failed_settled",
+   "record_id": "pay_s8u5Z5TerO4Qcv",
+   "amount": 1123227,
+   "message": "Payment failed but ₹11,232.27 was settled",
+   "agent_missed": true,
+   "resolution": null,
+   "agent_said": null,
+   "title": "Failed payment settled"
+  },
+  {
+   "id": "0f3d1005f6ac",
+   "source": "blindspot",
+   "type": "bank_twice",
+   "record_id": "setl_uOE4zWNfCGmXoc",
+   "amount": 1859404,
+   "message": "The bank credited ₹37,188.08 for a ₹18,594.04 settlement",
+   "agent_missed": false,
+   "resolution": null,
+   "agent_said": "There is more than one possible match.",
+   "title": "Bank credited twice"
+  },
+  {
+   "id": "a0d60f65714b",
+   "source": "agent",
+   "type": "agent_flag",
+   "record_id": "setl_47oFsKNrbz29OI",
+   "amount": 131815,
+   "message": "This bank credit matches no settlement.",
+   "agent_missed": false,
+   "resolution": null,
+   "agent_said": null,
+   "title": "Reported by the agent"
+  },
+  {
+   "id": "1f00ee279609",
+   "source": "agent",
+   "type": "agent_flag",
+   "record_id": "setl_rDd05FRhQty23U",
+   "amount": 126931,
+   "message": "There is more than one possible match.",
+   "agent_missed": false,
+   "resolution": null,
+   "agent_said": null,
+   "title": "Reported by the agent"
+  },
+  {
+   "id": "3b5329c7bbfe",
+   "source": "agent",
+   "type": "agent_flag",
+   "record_id": "setl_JXmhw2IZr96obC",
+   "amount": 126931,
+   "message": "There is more than one possible match.",
+   "agent_missed": false,
+   "resolution": null,
+   "agent_said": null,
+   "title": "Reported by the agent"
+  },
+  {
+   "id": "97b3f74427f3",
+   "source": "blindspot",
+   "type": "settled_less",
+   "record_id": "pay_X9gYfg0iT9DA3N",
+   "amount": 23637,
+   "message": "The customer paid ₹2,363.66 but only ₹2,127.29 was settled",
+   "agent_missed": false,
+   "resolution": null,
+   "agent_said": "The settlement doesn't add up.",
+   "title": "Settled for less than paid"
+  }
+ ],
+ "gaps": [],
+ "match_rate": {
+  "agent": 0.9766355140186916,
+  "checked": 0.9672897196261683
+ },
+ "decision": "DON'T SIGN",
+ "limits": "This covers these 10 error types only.",
+ "reworded": true
+}

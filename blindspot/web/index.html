@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlindSpot: can you sign this month?</title>
+<link rel="icon" href="data:,">
+<style>
+/* The cover is a bahi-khata: the red cloth account book, bound with white thread. Its colour is the decision. */
+:root {
+  --ink: #1b2447; --quiet: #56607f; --rule: #d5dae8; --page: #fff; --wash: #f0f3fa;
+  --khata: #a11a2e; --green: #0f5c43; --ochre: #855300; --slate: #46506e;
+  --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --body: "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--page); font: 17px/1.55 var(--body); font-variant-numeric: tabular-nums; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #2f6bff; outline-offset: 2px; }
+.wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+
+#cover { background: var(--cloth, var(--slate)); color: #fff; position: relative; padding: 1.25rem 0 3.25rem; transition: background-color .35s; }
+#cover::after { /* binding thread */
+  content: ""; position: absolute; inset: auto 0 1rem 0; height: 12px;
+  background: repeating-linear-gradient(115deg, transparent 0 13px, rgba(255,255,255,.85) 13px 16px);
+}
+#cover[data-decision="DON'T SIGN"] { --cloth: var(--khata); }
+#cover[data-decision="SIGN"] { --cloth: var(--green); }
+#cover[data-decision="SIGN, WITH LIMITS"] { --cloth: var(--ochre); }
+#cover :focus-visible { outline-color: #fff; }
+#top { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; align-items: center; }
+#top strong { font: 600 1.25rem var(--display); }
+#agents { display: flex; flex-wrap: wrap; gap: .4rem; }
+#agents button { background: none; border: 1px solid rgba(255,255,255,.65); color: #fff; padding: .35rem .9rem; border-radius: 4px; cursor: pointer; min-height: 44px; }
+#agents button[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
+h1 { font: 700 clamp(3.4rem, 13vw, 8rem)/.92 var(--display); margin: 2.25rem 0 1rem; letter-spacing: -.02em; }
+#sum { font-size: 1.3rem; line-height: 1.45; max-width: 38rem; margin: 0 0 .75rem; }
+#meta { margin: 0; max-width: 42rem; }
+
+section { padding: 2.5rem 0 0; }
+h2 { font: 600 1.7rem/1.2 var(--display); margin: 0 0 .35rem; }
+.lead { color: var(--quiet); margin: 0 0 1.1rem; max-width: 40rem; }
+
+.type { border-top: 1px solid var(--rule); }
+.type:last-child { border-bottom: 1px solid var(--rule); }
+.type summary, .type .head { display: grid; grid-template-columns: 1fr 5.2rem 8.5rem; gap: 1rem; align-items: center; padding: .7rem .25rem; cursor: pointer; list-style: none; }
+.type summary::-webkit-details-marker { display: none; }
+.type summary:hover { background: var(--wash); }
+.type .head { cursor: default; }
+.marks { display: flex; gap: .45rem; }
+.mark { width: 1.05rem; height: 1.05rem; border-radius: 50%; border: 2px solid var(--ink); }
+.mark.caught { background: var(--ink); }
+.mark.missed { border: 2px dashed var(--khata); }
+.mark.halted { border-radius: 0; background: var(--ochre); border-color: var(--ochre); }
+.word { font-weight: 600; }
+.blind .word { color: var(--khata); }
+.partly .word, .halts .word { color: var(--ochre); }
+.not_testable .word, .not_planted .word { color: var(--quiet); font-weight: 400; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; background: var(--wash); padding: 1rem 1.1rem 1.15rem; margin-bottom: .8rem; }
+.pair h3 { font-size: .95rem; font-weight: 600; margin: 0 0 .2rem; color: var(--quiet); }
+.pair p { margin: 0; overflow-wrap: anywhere; }
+
+#items { list-style: none; margin: 0; padding: 0; }
+#items > li { display: grid; grid-template-columns: 8.5rem 1fr auto; gap: .2rem 1.25rem; padding: .95rem .25rem; border-top: 1px solid var(--rule); align-items: start; }
+#items > li:last-child { border-bottom: 1px solid var(--rule); }
+.amount { font-weight: 600; text-align: right; }
+.message { overflow-wrap: anywhere; }
+.record { color: var(--quiet); font-size: .92rem; overflow-wrap: anywhere; }
+.act { border: 1px solid var(--ink); background: var(--page); border-radius: 4px; padding: .4rem .9rem; cursor: pointer; min-height: 44px; }
+.act:hover { background: var(--wash); }
+.act.main { background: var(--ink); color: #fff; }
+.done .amount, .done .message { text-decoration: line-through; color: var(--quiet); }
+form { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin-top: .6rem; }
+form label { flex: 1 1 16rem; font-size: .95rem; }
+form input { display: block; width: 100%; padding: .5rem .6rem; border: 1px solid var(--quiet); border-radius: 4px; margin-top: .2rem; min-height: 44px; }
+.error { flex-basis: 100%; color: var(--khata); margin: 0; font-weight: 600; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 34rem; }
+th, td { text-align: left; padding: .6rem .6rem .6rem .25rem; border-bottom: 1px solid var(--rule); font-weight: 400; }
+thead th { font-weight: 600; border-bottom: 2px solid var(--ink); }
+td.blind { color: var(--khata); font-weight: 600; }
+td.not_testable { color: var(--quiet); }
+
+.rules { margin: 0; padding: 0; list-style: none; }
+.rules li { padding: .55rem 0; border-top: 1px solid var(--rule); }
+.rules strong { display: block; }
+footer { padding: 2.5rem 0 3rem; color: var(--quiet); }
+
+@media (max-width: 40rem) {
+  .type summary, .type .head { grid-template-columns: 1fr auto; gap: .2rem 1rem; }
+  .type .word { grid-column: 1; }
+  .type .marks { grid-row: 1 / span 2; grid-column: 2; }
+  .pair { grid-template-columns: 1fr; gap: .9rem; }
+  #items > li { grid-template-columns: 1fr; }
+  .amount { text-align: left; font-size: 1.15rem; }
+  form { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header id="cover">
+  <div class="wrap">
+    <div id="top"><strong>BlindSpot</strong><nav id="agents" aria-label="Agent under test"></nav></div>
+    <h1 id="decision" aria-live="polite">Loading</h1>
+    <p id="sum"></p>
+    <p id="meta"></p>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<footer class="wrap">All records here are made up. Agents are shown without their real names. This covers these 10 error types only.</footer>
+
+<script id="data" type="application/json">null</script>
+<script>
+"use strict";
+const saved = JSON.parse(document.getElementById("data").textContent);
+let results = [], chosen = 0;
+
+const WORDS = { seen: "Sees it", partly: "Sees some", blind: "Blind", halts: "Stops working", not_testable: "Can't be tested", not_planted: "No room to test" };
+const RESULT = { caught: "caught", missed: "missed", halted: "stopped the agent" };
+
+// Every value from a result goes through textContent, never through markup.
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "text") node.textContent = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value);
+  }
+  node.append(...kids.filter(k => k !== null));
+  return node;
+}
+const money = paise => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(paise / 100);
+const percent = share => (share * 100).toFixed(1) + "%";
+const agentName = id => id.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function summary(r) {
+  if (r.why) return `We can't judge this agent yet. ${r.why.replace(/\.$/, "")}.${r.items.length ? ` Our own checks still found ${plural(r.items.length, "problem")}.` : ""}`;
+  const open = r.items.filter(i => !i.resolution), missed = open.filter(i => i.agent_missed);
+  const blind = r.map.filter(m => m.status === "blind").length;
+  if (!open.length) return r.items.length ? "Every problem has a written reason." : `No open problems. ${agentName(r.agent)} is still blind to ${plural(blind, "error type")}.`;
+  const worth = money(missed.reduce((sum, i) => sum + i.amount, 0));
+  return missed.length
+    ? `${plural(open.length, "problem")} still open. ${agentName(r.agent)} missed ${missed.length} of them, worth ${worth}.`
+    : `${plural(open.length, "problem")} still open. ${agentName(r.agent)} reported all of them.`;
+}
+
+function mapRow(r, m) {
+  const marks = el("span", { class: "marks", role: "img", "aria-label": m.planted ? `${m.caught} of ${m.planted} caught` : "none hidden" },
+    ...m.examples.map(x => el("span", { class: `mark ${x.result}` })));
+  const plain = !m.examples.length;
+  const head = el(plain ? "div" : "summary", plain ? { class: "head" } : {}, el("span", { text: m.title }), marks, el("span", { class: "word", text: WORDS[m.status] }));
+  if (plain) return el("div", { class: `type ${m.status}` }, head);
+  const shown = m.examples.find(x => x.result !== "caught") || m.examples[0];
+  return el("details", { class: `type ${m.status}` }, head,
+    el("div", { class: "pair" },
+      el("div", {}, el("h3", { text: "What we hid" }), el("p", { text: shown.what }), el("p", { class: "record", text: `${shown.record}, ${RESULT[shown.result]}` })),
+      el("div", {}, el("h3", { text: r.reworded ? "What the agent said, reworded" : "What the agent said" }), el("p", { text: shown.said }))));
+}
+
+function itemRow(r, item) {
+  const row = el("li", { class: item.resolution ? "done" : "" },
+    el("span", { class: "amount", text: money(item.amount) }),
+    el("div", {}, el("div", { class: "message", text: item.message }),
+      el("div", { class: "record", text: `${item.record_id}. ${item.agent_missed === null ? "Found by our own checks." : item.agent_missed ? "The agent missed this." : "The agent reported this."}` }),
+      item.agent_said ? el("div", { class: "record", text: `It said${r.reworded ? ", in our words" : ""}: ${item.agent_said}` }) : null,
+      item.resolution ? el("div", { text: `Resolved: ${item.resolution}` }) : null));
+  if (!item.resolution && !saved) {
+    const open = el("button", { class: "act", type: "button", text: "Resolve", "aria-label": `Resolve ${item.record_id}` });
+    open.addEventListener("click", () => { open.hidden = true; row.append(resolveForm(r, item)); row.querySelector("input").focus(); });
+    row.append(open);
+  }
+  return row;
+}
+
+function resolveForm(r, item) {
+  const input = el("input", { name: "reason", autocomplete: "off" }), error = el("p", { class: "error", role: "alert" });
+  return el("form", { onsubmit: async event => {
+    event.preventDefault();
+    try {
+      const answer = await fetch(`/api/results/${encodeURIComponent(r.agent)}/resolve`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item_id: item.id, reason: input.value }) });
+      const body = await answer.json();
+      if (!answer.ok) { error.textContent = body.detail; input.focus(); return; }
+      results[chosen] = body; draw();
+    } catch { error.textContent = "The BlindSpot server is not answering. Start it again, then retry."; }
+  } }, el("label", { text: "Why is this settled?" }, input), el("button", { class: "act main", text: "Resolve" }), error);
+}
+
+function comparison() {
+  const real = results.filter(r => r.map.length);
+  if (real.length < 2) return null;
+  const body = real[0].map.map((m, n) => el("tr", {}, el("th", { scope: "row", text: m.title }),
+    ...real.map(r => el("td", { class: r.map[n].status, text: WORDS[r.map[n].status] }))));
+  return el("section", {}, el("h2", { text: "Same errors, different blind spots" }),
+    el("p", { class: "lead", text: "Each agent was tested on its own month with the same kinds of hidden errors." }),
+    el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Agents compared" }, el("table", {},
+      el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Error" }), ...real.map(r => el("th", { scope: "col", text: agentName(r.agent) })))),
+      el("tbody", {}, ...body))));
+}
+
+function draw() {
+  const nav = document.getElementById("agents"), main = document.getElementById("main"), cover = document.getElementById("cover");
+  if (!results.length) {
+    document.getElementById("decision").textContent = "No results yet";
+    document.getElementById("sum").textContent = "Run “blindspot test” on an agent, then reload this page.";
+    return;
+  }
+  const r = results[chosen];
+  nav.replaceChildren(...results.map((x, n) => el("button", { type: "button", "aria-pressed": String(n === chosen), text: agentName(x.agent), onclick: () => { chosen = n; draw(); document.querySelectorAll("#agents button")[n].focus(); } })));
+  cover.dataset.decision = r.decision;
+  document.getElementById("decision").textContent = (r.decision.charAt(0) + r.decision.slice(1).toLowerCase()).replace("'", "’");
+  document.getElementById("sum").textContent = summary(r);
+  document.getElementById("meta").textContent = `${r.month}, ${plural(r.payments, "payment")}. ${r.limits}`;
+
+  const parts = [];
+  if (r.gaps.length) parts.push(el("section", {}, el("h2", { text: "What we couldn't check" }), el("ul", { class: "rules" }, ...r.gaps.map(g => el("li", { text: g })))));
+  if (r.items.length) parts.push(el("section", {}, el("h2", { text: "Check these before signing" }),
+    saved ? el("p", { class: "lead", text: "Run it locally to resolve items." }) : null,
+    el("ul", { id: "items" }, ...r.items.map(i => itemRow(r, i)))));
+  if (r.map.length) parts.push(el("section", {}, el("h2", { text: `What ${agentName(r.agent)} can and can't see` }),
+    el("p", { class: "lead", text: `We hid ${r.planted} errors in copies of the month and didn't tell the agent. A filled mark is caught, a dashed one is missed. Open a row to see an example.` }),
+    el("div", {}, ...r.map.map(m => mapRow(r, m)))));
+  const table = comparison();
+  if (table) parts.push(table);
+  const rate = r.match_rate.agent === null ? "" : ` ${agentName(r.agent)} claims ${percent(r.match_rate.agent)} of payments matched. After our checks it is ${percent(r.match_rate.checked)}.`;
+  parts.push(el("section", {}, el("h2", { text: "Is this test fair to the agent?" }),
+    el("p", { class: "lead", text: `Results are shown only when our connection to the agent passes every rule.${rate}` }),
+    el("ul", { class: "rules" }, ...r.gate.rules.map(g => el("li", {}, el("strong", { text: `${g.name}: ${g.passed ? "passed" : "failed"}` }), el("span", { text: g.detail }))))));
+  if (r.reworded) parts.push(el("section", {}, el("h2", { text: "Why the agents' words are changed" }),
+    el("p", { class: "lead", text: "Their exact messages could reveal whose projects these are. We kept the meaning and changed the wording." })));
+  main.replaceChildren(...parts);
+}
+
+(async () => {
+  try { results = saved || await (await fetch("/api/results")).json(); draw(); }
+  catch { document.getElementById("decision").textContent = "Can't load"; document.getElementById("sum").textContent = "The BlindSpot server is not answering. Start it with “blindspot serve”, then reload."; }
+})();
+</script>
+</body>
+</html>

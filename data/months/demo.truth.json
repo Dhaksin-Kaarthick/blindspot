@@ -1,0 +1,17 @@
+[
+ {
+  "type": "settled_less",
+  "record_id": "pay_qF7nzCBvM5jB8a",
+  "amount": 22055
+ },
+ {
+  "type": "bank_twice",
+  "record_id": "setl_ACAReWWzBc0hNa",
+  "amount": 4477173
+ },
+ {
+  "type": "failed_settled",
+  "record_id": "pay_6BX5MKWSlzjbQu",
+  "amount": 125344
+ }
+]
