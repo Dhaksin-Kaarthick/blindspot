@@ -99,9 +99,9 @@ def _draft(args) -> int:
     from . import ai
     samples = {p.name: p.read_text(encoding="utf-8") for p in args.sample}
     for name, body in samples.items():
-        if len(body) > 4000:
-            samples[name] = body[:4000]
-            print(f"Only the first 4,000 characters of {name} are sent.")
+        if len(body) > 8000:
+            samples[name] = body[:8000]
+            print(f"Only the first 8,000 characters of {name} are sent.")
     try:
         draft = ai.draft_connector(args.readme.read_text(encoding="utf-8"), samples, ai.RecordedClient())
     except (ai.NoRecording, ai.AIUnavailable, ValueError) as error:

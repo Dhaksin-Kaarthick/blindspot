@@ -78,3 +78,14 @@ def test_command_writes_the_draft_but_never_runs_it(tmp_path, monkeypatch, capsy
     assert "nothing_real" not in sys.modules
     said = capsys.readouterr().out
     assert "Read both files" in said and "private" in said
+
+
+def test_saved_answers_go_to_the_private_folder():
+    # They hold the whole prompt, which can include another project's README.
+    assert ai.RECORDINGS.parent.name == "private"
+
+
+def test_the_draft_prompt_shows_the_helpers_a_connector_needs():
+    fake = Fake(REPLY)
+    ai.draft_connector("# Agent", {}, fake)
+    assert "def payment_line(" in fake.prompts[0] and "class External(" in fake.prompts[0]
