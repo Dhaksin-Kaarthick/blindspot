@@ -5,54 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BlindSpot: hide your own mistakes</title>
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&amp;display=swap">
 <style>/*base*/
-#top a { color: #fff; }
-#cover { padding-bottom: 3rem; }
-h1 { font-size: clamp(3rem, 10vw, 6.5rem); }
-.how { padding-left: 1.3rem; max-width: 42rem; }
-.how li { padding: .25rem 0; }
-a.act { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
-form { margin-top: 0; }
-input[type="file"] { padding: .5rem; }
-fieldset { border: 0; border-top: 1px solid var(--rule); margin: 0; padding: .9rem 0; min-width: 0; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
-legend { float: left; width: 100%; font-weight: 600; padding: 0; }
-.score { font: 600 3.6rem/1 var(--display); margin: 0 0 .8rem; }
-.verdict { font-weight: 600; }
-.verdict.no { color: var(--khata); }
-.rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
-.rows li { display: grid; grid-template-columns: 9rem 1fr auto; gap: .2rem 1.75rem; padding: 1.1rem 0; border-top: 1px solid var(--rule); align-items: start; }
-@media (max-width: 40rem) { .rows li { grid-template-columns: 1fr; } }
+h1 { font-size: clamp(3rem, 8vw, 6.4rem); }
+.how { counter-reset: s; }
+.how li { counter-increment: s; display: grid; grid-template-columns: 2.4rem 1fr; padding: 1rem 0; border-top: 1px solid var(--line); }
+.how li:first-child { border-top: 0; padding-top: 0; }
+.how li::before { content: counter(s); color: var(--quiet); }
+.how + .act { margin-top: 1.2rem; }
+/* The real file input covers the whole area, so dropping a file works without any script. */
+.drop { position: relative; flex: 1 1 100%; display: grid; place-items: center; text-align: center; min-height: 13rem; padding: 1.5rem; color: var(--quiet); background: var(--panel); border: 1.5px dashed #6a6a6a; border-radius: 16px; transition: border-color .2s, background .2s; }
+.drop:hover, .drop:focus-within { border-color: var(--text); background: var(--raise); }
+.drop b { display: block; color: var(--text); font-size: 1.35rem; font-weight: 600; overflow-wrap: anywhere; }
+.drop input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 1rem 0; min-width: 0; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; }
+legend { float: left; width: 100%; padding: 0; font-weight: 600; }
+.score { font-size: clamp(3rem, 8vw, 5rem); font-weight: 600; font-stretch: 86%; line-height: 1; letter-spacing: -.02em; margin-bottom: 2rem; }
+.verdict { font-size: 1.2rem; font-weight: 600; color: var(--good); }
+.verdict.no { color: var(--miss); }
 </style>
 </head>
 <body>
-<header id="cover">
-  <div class="wrap">
-    <div id="top"><p><strong>BlindSpot</strong>Tests your reconciliation agent before you sign the month</p><a href="/">See the agent results</a></div>
+<header class="bar"><div class="wrap"><a class="brand" href="/">BlindSpot</a>
+  <nav aria-label="Pages"><a href="/">Results</a><a href="/try" aria-current="page">Try to fool it</a></nav></div></header>
+<main class="wrap">
+  <div class="hero">
     <h1 id="decision" tabindex="-1">Can you fool it?</h1>
     <p id="sum" aria-live="polite">Hide mistakes in a made-up month of payments, and see which ones our checks find.</p>
   </div>
-</header>
-<main class="wrap">
   <section id="how">
-    <h2>1. Hide your mistakes</h2>
-    <ol class="how">
+    <div class="head"><h2>1. Hide your mistakes</h2><p class="lead">Amounts are in paise, so 100000 means ₹1,000.00. Type numbers without quotes or commas.</p></div>
+    <div class="body"><ol class="how">
       <li>Download the sample and open it in Notepad or any text editor.</li>
-      <li>Hide about 5 mistakes that could cost a real shop money. Change an amount, a fee or a status, or delete or copy a whole <code>{ … }</code> block.</li>
+      <li>Hide about 5 mistakes that could cost a real shop money. Change an amount, a fee or a status, or delete or copy a whole { … } block.</li>
       <li>Write down the id of each record you change. Keep that list to yourself until step 3.</li>
       <li>Save the file.</li>
     </ol>
-    <p class="lead">Amounts are in paise, so 100000 means ₹1,000.00. Type numbers without quotes or commas.</p>
-    <a class="act" href="/api/sample" download="records.json">Download the sample</a>
+    <a class="act" href="/api/sample" download="records.json">Download the sample</a></div>
   </section>
   <section>
-    <h2>2. Upload your file</h2>
-    <p class="lead">Your file is checked on this computer and is not saved.</p>
-    <form id="upload"><label>Your edited file<input type="file" id="file" accept=".json,.txt,application/json"></label>
-      <button class="act main">Check my file</button><p class="error" role="alert"></p></form>
+    <div class="head"><h2>2. Upload your file</h2><p class="lead">Your file is checked on this computer and is not saved.</p></div>
+    <div class="body"><form id="upload"><label class="drop"><span><b id="name">Drop your edited file here</b><span id="hint">or click to choose it</span></span>
+      <input type="file" id="file" aria-label="Your edited file" accept=".json,.txt,application/json"></label>
+      <button class="act main">Check my file</button><p class="error" role="alert"></p></form></div>
   </section>
   <div id="after"></div>
 </main>
-<footer class="wrap"><p>All records here are made up. These are BlindSpot’s own checks, with no agent involved. They cover 15 error types only, so a good result does not mean the file is clean.</p></footer>
+<footer><div class="wrap"><p>All records here are made up. These are BlindSpot’s own checks, with no agent involved. They cover 15 error types only, so a good result does not mean the file is clean.</p></div></footer>
 <script>
 "use strict";
 // Every value from a file goes through textContent, never through markup.
@@ -69,7 +70,7 @@ function el(tag, props = {}, ...kids) {
 const byId = id => document.getElementById(id);
 const money = paise => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(paise / 100);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const section = (title, lead, ...kids) => el("section", {}, el("h2", { text: title, tabindex: "-1" }), lead ? el("p", { class: "lead", text: lead }) : null, ...kids);
+const section = (title, lead, ...kids) => el("section", {}, el("div", { class: "head" }, el("h2", { text: title, tabindex: "-1" }), lead ? el("p", { class: "lead", text: lead }) : null), el("div", { class: "body" }, ...kids));
 let text = null, turn = 0;  // turn: an answer for a file that has since been replaced is dropped
 
 async function ask(url, options) {
@@ -84,11 +85,16 @@ async function ask(url, options) {
 function reset() {
   turn++; text = null; byId("how").hidden = false;
   byId("after").replaceChildren();
-  delete byId("cover").dataset.decision;
+  delete document.body.dataset.decision;
   byId("decision").textContent = "Can you fool it?";
   byId("sum").textContent = "Hide mistakes in a made-up month of payments, and see which ones our checks find.";
 }
-byId("file").addEventListener("change", () => { reset(); byId("upload").querySelector(".error").textContent = ""; });
+byId("file").addEventListener("change", () => {
+  const file = byId("file").files[0];
+  byId("name").textContent = file ? file.name : "Drop your edited file here";
+  byId("hint").textContent = file ? "Click to choose a different one" : "or click to choose it";
+  reset(); byId("upload").querySelector(".error").textContent = "";
+});
 
 byId("upload").addEventListener("submit", async event => {
   event.preventDefault();
@@ -117,7 +123,7 @@ function finding(item, ...more) {
 
 function showCheck(r) {
   byId("how").hidden = true;  // so the findings are not far below the decision
-  byId("cover").dataset.decision = r.decision;
+  document.body.dataset.decision = r.decision;
   byId("decision").textContent = (r.decision.charAt(0) + r.decision.slice(1).toLowerCase()).replace("'", "\u2019");
   byId("sum").textContent = r.items.length
     ? `We found ${plural(r.items.length, "problem")} in ${plural(r.payments, "payment")}. Now enter your list to see what we missed.`

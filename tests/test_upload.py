@@ -172,7 +172,7 @@ def client(tmp_path):
 
 def test_the_page_and_the_sample_are_served(client):
     page = client.get("/try")
-    assert page.status_code == 200 and "/*base*/" not in page.text and "--khata" in page.text
+    assert page.status_code == 200 and "/*base*/" not in page.text and "--miss:" in page.text
     sample = client.get("/api/sample")
     assert sample.text == SAMPLE.read_bytes().decode() and 'filename="records.json"' in sample.headers["content-disposition"]
 

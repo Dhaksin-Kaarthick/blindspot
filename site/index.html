@@ -3,188 +3,233 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="BlindSpot hides errors in a copy of your books to find out what your reconciliation agent can't see.">
+<meta name="description" content="BlindSpot hides mistakes in a copy of your books to find out what your reconciliation agent can't see.">
 <title>BlindSpot: can you sign this month?</title>
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&amp;display=swap">
 <style>
-/* A bahi-khata: the red cloth account book of Indian shops, bound with yellow thread, its pages folded into
-   columns. The cloth takes the colour of the decision. A wrong figure is struck through and rewritten beside it. */
 :root {
-  --ink: #1c2340; --quiet: #59617d; --rule: #d3d8e6; --page: #fff; --fold: #eef1f8;
-  --khata: #a3182d; --green: #0d5a42; --ochre: #7d4e00; --slate: #434c69; --thread: #f4bd3a;
-  --display: Bahnschrift, "DIN Alternate", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
-  --body: "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", sans-serif;
+  color-scheme: dark;
+  --bg: #0d0d0d; --panel: #141414; --raise: #1e1e1e; --line: #2a2a2a; --text: #f3f3f3; --quiet: #a3a3a3; --dim: #4d4d4d;
+  --miss: #ff6596; --warn: #ffc555; --good: #5ddba5; --state: var(--quiet);
+  --type: "Anek Latin", "Segoe UI", "Noto Sans", Roboto, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--page); font: 17px/1.55 var(--body); font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }  /* or the grids below would win */
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.5 var(--type); font-variant-numeric: tabular-nums; }
+body[data-decision="DON'T SIGN"] { --state: var(--miss); }
+body[data-decision="SIGN"] { --state: var(--good); }
+body[data-decision="SIGN, WITH LIMITS"] { --state: var(--warn); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
 button, input { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid #2f6bff; outline-offset: 2px; }
-.wrap { max-width: 66rem; margin: 0 auto; padding: 0 1.5rem; }
-h2 { font: 600 1.85rem/1.15 var(--display); margin: 0 0 .4rem; }
-.lead { color: var(--quiet); margin: 0 0 1.4rem; max-width: 42rem; }
-section { padding-top: 3.75rem; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid #7db4ff; outline-offset: 3px; border-radius: 4px; }
+[tabindex="-1"]:focus { outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-#cover { background: var(--cloth, var(--slate)); color: #fff; position: relative; padding: 1.25rem 0 8.5rem; transition: background-color .4s; }
-#cover[data-decision="DON'T SIGN"] { --cloth: var(--khata); }
-#cover[data-decision="SIGN"] { --cloth: var(--green); }
-#cover[data-decision="SIGN, WITH LIMITS"] { --cloth: var(--ochre); }
-#cover :focus-visible { outline-color: var(--thread); }
-/* The binding thread runs down the spine. */
-#cover::before { content: ""; position: absolute; inset: 0 auto 0 max(.45rem, calc(50% - 35.4rem)); width: 9px;
-  background: repeating-linear-gradient(155deg, transparent 0 15px, var(--thread) 15px 18.5px); }
-#top { display: flex; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; align-items: center; }
-#top p { margin: 0; line-height: 1.35; }
-#top strong { font: 600 1.35rem/1.2 var(--display); display: block; }
-#top a { color: #fff; }
-#agents { display: flex; flex-wrap: wrap; gap: .4rem; }
-#agents button { background: none; border: 1px solid rgba(255,255,255,.7); color: #fff; padding: .35rem 1rem; border-radius: 3px; cursor: pointer; min-height: 44px; }
-#agents button:hover { background: rgba(255,255,255,.14); }
-#agents button[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; font-weight: 600; }
-h1 { font: 700 clamp(4rem, 15vw, 10rem)/.86 var(--display); letter-spacing: 0; margin: 3rem 0 1.4rem -.04em; }
-#sum { font-size: 1.35rem; line-height: 1.45; max-width: 39rem; margin: 0; }
+/* One frame down the page; every block hangs off its two edges. */
+.wrap { width: min(100% - 2rem, 78rem); margin: 0 auto; border: solid var(--line); border-width: 0 1px; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-top: 3px solid var(--state); border-bottom: 1px solid var(--line); transition: border-color .4s; }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; padding: 0 1.75rem; }
+.brand { display: flex; align-items: center; gap: .6rem; font-size: 1.2rem; font-weight: 650; text-decoration: none; }
+.brand::before { content: ""; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: radial-gradient(circle at 68% 32%, var(--bg) 0 32%, var(--text) 34%); }
+.bar nav { display: flex; gap: .35rem; }
+.bar nav a { padding: .55rem .85rem; border-radius: 8px; text-decoration: none; color: var(--quiet); white-space: nowrap; }
+.bar nav a:hover, .bar nav a[aria-current] { color: var(--text); background: var(--panel); }
 
-/* The page lies on the cloth. */
-#sheet { position: relative; margin-top: -5.5rem; background: var(--page); border: 1px solid var(--rule); border-top: 5px solid var(--ink);
-  display: grid; grid-template-columns: 1.15fr 1fr; }
-#sheet > div { padding: 1.4rem 1.75rem 1.6rem; }
-#sheet > div + div { background: linear-gradient(90deg, var(--fold), transparent 1.6rem); }
-#sheet h3 { font-size: 1rem; font-weight: 600; margin: 0 0 .5rem; }
-.fix { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1.5rem; margin: 0; }
-.fix div { display: flex; flex-direction: column-reverse; }
-.fix dt { color: var(--quiet); font-size: .95rem; }
-.fix dd { margin: 0; font: 600 3.6rem/1 var(--display); }
-.fix .old dd { position: relative; color: var(--quiet); font-weight: 400; }
-.fix .old dd::after { content: ""; position: absolute; left: -.08em; right: -.08em; top: 47%; height: 4px; background: var(--khata); transform: rotate(-5deg); }
-.fix .new dd { color: var(--khata); }
-#sheet[data-same] .old dd::after { display: none; }
-#sheet[data-same] .new dd { color: var(--ink); }
-.tally { display: grid; grid-template-columns: repeat(5, max-content); gap: .6rem 1.15rem; margin: .4rem 0 .9rem; }
-#sheet p { margin: 0; }
+.hero { padding: 5.5rem 1.75rem 3rem; }
+h1 { font-size: clamp(3.1rem, 9.2vw, 7.5rem); font-weight: 620; font-stretch: 86%; line-height: .94; letter-spacing: -.018em; text-wrap: balance; }
+#sum { margin-top: 1.4rem; font-size: clamp(1.2rem, 2.1vw, 1.55rem); line-height: 1.35; color: var(--quiet); max-width: 42rem; text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; align-items: center; margin-top: 2.25rem; }
 
-.marks { display: inline-flex; gap: .3rem; }
-.mark { width: .95rem; height: .95rem; border-radius: 50%; border: 2px solid var(--ink); flex: none; }
-.mark.caught { background: var(--ink); }
-.mark.missed { border: 2px dashed var(--khata); }
-.mark.halted { border-radius: 0; background: var(--ochre); border-color: var(--ochre); }
+.act { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .35rem 1.15rem; border-radius: 10px; cursor: pointer; text-decoration: none;
+  background: var(--raise); border: 1px solid #353535; box-shadow: 0 2px 0 #000; transition: transform .12s, box-shadow .12s, background .15s; white-space: nowrap; }
+.act:hover { background: #292929; }
+.act:active { transform: translateY(2px); box-shadow: 0 0 0 #000; }
+.act.main { background: var(--text); border-color: var(--text); color: #111; font-weight: 600; box-shadow: 0 3px 0 #8e8e8e; }
+.act.main:hover { background: #fff; }
+.act.main:active { box-shadow: 0 1px 0 #8e8e8e; }
 
-#items { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
-#items > li { display: grid; grid-template-columns: 9rem 1fr auto; gap: .2rem 1.75rem; padding: 1.1rem 0; border-top: 1px solid var(--rule); align-items: start; }
-.amount { font: 600 1.35rem/1.25 var(--display); }
-.message { font-weight: 600; overflow-wrap: anywhere; }
-.note { color: var(--quiet); font-size: .95rem; overflow-wrap: anywhere; }
-.missed-note { color: var(--khata); font-weight: 600; }
-.act { border: 1px solid var(--ink); background: var(--page); border-radius: 3px; padding: .4rem 1.1rem; cursor: pointer; min-height: 44px; }
-.act:hover { background: var(--fold); }
-.act.main { background: var(--ink); color: #fff; }
-.act.main:hover { background: #2d375f; }
-.done .amount, .done .message { text-decoration: line-through; color: var(--quiet); font-weight: 400; }
-form { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin-top: .6rem; }
-form label { flex: 1 1 16rem; font-size: .95rem; }
-form input { display: block; width: 100%; padding: .5rem .6rem; border: 1px solid var(--quiet); border-radius: 3px; margin-top: .2rem; min-height: 44px; }
-.error { flex-basis: 100%; color: var(--khata); margin: 0; font-weight: 600; }
+/* A switch whose highlight slides to the chosen button. */
+.switch { position: relative; display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; isolation: isolate; max-width: 100%; }
+.switch button { background: none; border: 0; min-height: 2.6rem; padding: .3rem 1.05rem; border-radius: 8px; cursor: pointer; color: var(--quiet); transition: color .2s; }
+.switch button:hover { color: var(--text); }
+.switch button[aria-pressed="true"] { color: #111; font-weight: 600; }
+.switch .pill { position: absolute; z-index: -1; left: 0; top: 4px; bottom: 4px; width: var(--w, 0); transform: translateX(var(--x, 0)); background: var(--text); border-radius: 8px; transition: transform .38s var(--ease), width .38s var(--ease); }
 
-/* One chart for every agent. Folded columns, like the book. */
-#chart { overflow-x: auto; }
-#chart table { border-collapse: collapse; width: 100%; }
-#chart th { text-align: left; font-weight: 400; padding: 0 1rem 0 0; }
-#chart thead th { font: 600 1.2rem/1.3 var(--display); padding: .5rem .9rem; border-bottom: 2px solid var(--ink); }
-#chart thead th:first-child { padding-left: 0; }
-#chart tbody tr { border-bottom: 1px solid var(--rule); }
-#chart td { padding: 0; background: linear-gradient(90deg, var(--fold), transparent 1.1rem); }
-#chart td.on { background: var(--fold); }
-#chart thead th.on { background: var(--fold); }
-.cell { width: 100%; min-height: 52px; padding: .45rem .9rem; display: flex; align-items: center; gap: .8rem; background: none; border: 0; text-align: left; }
-button.cell { cursor: pointer; }
-button.cell:hover, .cell[aria-expanded="true"] { background: #dfe5f3; }
-.cell .blind { color: var(--khata); font-weight: 600; }
-.cell .partly, .cell .halts { color: var(--ochre); font-weight: 600; }
-.cell .not_testable, .cell .not_planted { color: var(--quiet); }
-#chart tr.proof td { background: #dfe5f3; padding: 1.15rem 1.25rem 1.3rem; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 56rem; }
-.pair h3 { font-size: .95rem; font-weight: 600; margin: 0 0 .15rem; color: var(--quiet); }
-.pair p { margin: 0; overflow-wrap: anywhere; font-size: 1.1rem; line-height: 1.4; }
-.pair p.note { font-size: .95rem; margin-top: .3rem; }
-.key { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin: 1rem 0 0; padding: 0; list-style: none; color: var(--quiet); }
-.key li { display: flex; align-items: center; gap: .5rem; }
+section { border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(14rem, 21rem) 1fr; }
+section > .head { padding: 3rem 1.75rem 1.5rem; }
+section > .body { padding: 3rem 1.75rem 3.25rem; min-width: 0; border-left: 1px solid var(--line); }
+section.wide { display: block; }
+section.wide > .head { padding-bottom: 1.75rem; }
+section.wide > .body { padding: 0; border: 0; border-top: 1px solid var(--line); }
+h2 { font-size: clamp(1.7rem, 3vw, 2.35rem); font-weight: 600; font-stretch: 90%; line-height: 1.06; letter-spacing: -.008em; text-wrap: balance; }
+.lead { color: var(--quiet); margin-top: .7rem; max-width: 40rem; text-wrap: pretty; }
 
-#steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
-#steps li { counter-increment: s; padding: 1rem 1.1rem 0; background: linear-gradient(90deg, var(--fold), transparent 1.3rem); }
-#steps li:first-child { padding-left: 0; background: none; }
-#steps li::before { content: counter(s); font: 600 1.85rem/1 var(--display); display: block; margin-bottom: .4rem; }
+/* The month: one dot per payment. */
+#month { border-top: 1px solid var(--line); background: var(--panel); padding: 1.5rem 1.75rem 1.75rem; }
+.month-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; }
+.big { display: flex; align-items: baseline; gap: .8rem; }
+.roll { display: inline-flex; font-size: clamp(3.4rem, 8vw, 5.6rem); font-weight: 600; font-stretch: 86%; line-height: 1; letter-spacing: -.02em; height: 1em; overflow: hidden; }
+.roll .col { display: block; transform: translateY(calc(var(--v) * -1em)); transition: transform .85s var(--ease); }
+.roll .col b { display: block; height: 1em; font-weight: inherit; }
+.dots { display: grid; grid-template-columns: repeat(43, 1fr); gap: clamp(3px, .55vw, 9px); margin: 1.9rem 0 1.7rem; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: #dcdcdc; transition: background .3s, transform .5s var(--ease), border-radius .3s, opacity .3s; transition-delay: calc(var(--d) * 22ms); }
+.dots .warned { background: none; box-shadow: inset 0 0 0 2px var(--warn); }
+.ours .dots i { opacity: .3; transition-delay: 0s; }
+.ours .dots .warned { opacity: 1; }
+.ours .dots .doubt { opacity: 1; background: var(--miss); border-radius: 12%; transform: rotate(45deg) scale(.95); transition-delay: calc(var(--d) * 34ms + .15s); }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 2rem; color: var(--quiet); }
+.legend li { display: flex; align-items: center; gap: .6rem; }
+.legend b { color: var(--text); font-weight: 600; }
+.dot { flex: none; width: .8rem; height: .8rem; border-radius: 50%; background: #dcdcdc; }
+.dot.warned { background: none; box-shadow: inset 0 0 0 2px var(--warn); }
+.dot.doubt { background: var(--miss); border-radius: 12%; transform: rotate(45deg) scale(.85); }
 
-.rules { margin: 0; padding: 0; list-style: none; max-width: 46rem; }
-.rules li { padding: .6rem 0; border-top: 1px solid var(--rule); }
-.rules strong { display: block; }
-details.more { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-details.more summary { cursor: pointer; padding: .8rem 0; font-weight: 600; }
-details.more summary:hover { background: var(--fold); }
-footer.wrap { margin-top: 4rem; padding-bottom: 3rem; color: var(--quiet); }
-footer p { margin: 0; border-top: 5px solid var(--ink); padding-top: 1.25rem; }
+.rows li { display: grid; grid-template-columns: 8.5rem 1fr auto; gap: .2rem 1.5rem; align-items: start; padding: 1.35rem 0; border-top: 1px solid var(--line); }
+.rows li:first-child { border-top: 0; padding-top: 0; }
+.rows li:last-child { padding-bottom: 0; }
+.amount { font-size: 1.35rem; font-weight: 600; font-stretch: 92%; line-height: 1.2; }
+.message { font-size: 1.15rem; line-height: 1.35; overflow-wrap: anywhere; }
+.note { color: var(--quiet); overflow-wrap: anywhere; }
+.missed-note { color: var(--miss); }
+.done .amount, .done .message { color: var(--quiet); text-decoration: line-through; }
+form { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; }
+.rows form { grid-column: 2 / -1; margin-top: .9rem; }
+form label { flex: 1 1 15rem; color: var(--quiet); }
+form input { display: block; width: 100%; min-height: 2.75rem; margin-top: .3rem; padding: .4rem .85rem; color: var(--text); background: var(--bg); border: 1px solid #5c5c5c; border-radius: 10px; }
+form input::placeholder { color: #8b8b8b; }
+.error { flex-basis: 100%; color: var(--miss); }
+.error:empty { display: none; }
 
-@keyframes stamp { from { opacity: 0; transform: scale(1.9); } }
-@keyframes strike { from { clip-path: inset(0 100% 0 0); } }
-.fresh .tally .mark { animation: stamp .22s ease-out backwards; animation-delay: calc(var(--n) * 28ms); }
-.fresh .old dd::after { animation: strike .35s .95s ease-in backwards; }
+/* Pick a cell on the left, read the evidence on the right. */
+.lab { display: grid; grid-template-columns: 1fr minmax(20rem, 26rem); }
+.lab table { border-collapse: collapse; width: 100%; }
+.lab th, .lab td { text-align: left; font-weight: 400; padding: 0; border-bottom: 1px solid var(--line); }
+.lab tbody tr:last-child > * { border-bottom: 0; }
+.lab thead th { padding: .8rem .9rem; color: var(--quiet); }
+.lab thead th.on { color: var(--text); font-weight: 600; }
+.lab tr > :first-child { padding-left: 1.75rem; padding-right: 1rem; }
+.lab tbody tr:hover { background: #161616; }
+.cell { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3.2rem; padding: .3rem .9rem; background: none; border: 0; border-radius: 10px; text-align: left; color: var(--quiet); }
+button.cell { cursor: pointer; transition: background .15s, box-shadow .15s; }
+button.cell:hover { background: var(--raise); }
+.cell[aria-pressed="true"] { background: var(--raise); box-shadow: inset 0 0 0 1px #6d6d6d; color: var(--text); }
+.cell .blind { color: var(--miss); font-weight: 600; }
+.cell .partly, .cell .halts { color: var(--warn); }
+.marks { display: inline-flex; gap: .28rem; }
+.mark { width: .62rem; height: .62rem; border-radius: 50%; background: #dcdcdc; }
+.mark.missed { background: none; border-radius: 12%; box-shadow: inset 0 0 0 2px var(--miss); transform: rotate(45deg) scale(.86); }
+.mark.halted { background: var(--warn); border-radius: 0; }
+.proof { border-left: 1px solid var(--line); background: var(--panel); }
+.proof > div { position: sticky; top: 4.3rem; padding: 1.75rem; }
+.proof h3 { font-size: 1.45rem; font-weight: 600; font-stretch: 92%; line-height: 1.15; }
+.proof dt { color: var(--quiet); margin-top: 1.35rem; }
+.proof dd { font-size: 1.2rem; line-height: 1.35; overflow-wrap: anywhere; }
+.proof .said { border-left: 3px solid var(--miss); padding-left: 1rem; min-height: 4.1em; margin-top: .3rem; }
+.proof .said.caught { border-color: var(--good); }
 
-@media (max-width: 52rem) {
-  #sheet { grid-template-columns: 1fr; }
-  #sheet > div + div { background: none; border-top: 1px solid var(--rule); }
-  #steps { grid-template-columns: 1fr 1fr; row-gap: 1.25rem; }
-  #steps li:nth-child(odd) { padding-left: 0; background: none; }
+.cells { display: grid; grid-template-columns: repeat(4, 1fr); }
+.cells li { padding: 1.6rem 1.75rem 1.9rem; border-left: 1px solid var(--line); }
+.cells li:first-child { border-left: 0; }
+.cells strong { display: block; font-size: 1.2rem; font-weight: 600; line-height: 1.25; margin-bottom: .3rem; }
+.cells span { color: var(--quiet); overflow-wrap: anywhere; }
+.cells .pass, .cells .fail { display: block; color: var(--good); margin-bottom: .5rem; }
+.cells .fail { color: var(--miss); }
+
+/* Small figures that act out each step once, and again on hover. */
+.fig { position: relative; width: 8.4rem; height: 8.4rem; margin: .2rem 0 1.6rem; }
+.fig div { position: absolute; inset: 0 1.4rem 1.4rem 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: .42rem; padding: .7rem; background: var(--bg); border: 1px solid #3a3a3a; border-radius: 10px; }
+.fig i { aspect-ratio: 1; border-radius: 50%; background: #dcdcdc; }
+.fig .copy { transform: translate(1.4rem, 1.4rem); }
+.fig .bad { background: var(--miss); border-radius: 12%; transform: rotate(45deg); }
+.fig .scan { position: absolute; z-index: 1; left: 0; top: -.35rem; width: 2px; height: calc(100% - .7rem); background: var(--warn); transform: translateX(6.9rem); }
+.fig .ring { position: absolute; z-index: 1; width: 2.3rem; height: 2.3rem; border-radius: 50%; border: 2px solid var(--text); left: 3.6rem; top: 2.4rem; }
+@keyframes slide { from { transform: none; } }
+@keyframes turn { from { background: #dcdcdc; border-radius: 50%; transform: none; } }
+@keyframes sweep { from { transform: none; } }
+@keyframes find { from { transform: translate(-2.4rem, 2.8rem); } 55% { transform: translate(1.3rem, 1.1rem); } }
+.play .copy, .cells li:hover .copy { animation: slide .8s var(--ease); }
+.play .turn, .cells li:hover .turn { animation: turn .6s .35s ease-in-out backwards; }
+.play .scan, .cells li:hover .scan { animation: sweep 1.3s ease-in-out; }
+.play .ring, .cells li:hover .ring { animation: find 1.2s ease-in-out; }
+
+.rules li { padding: .7rem 0; border-top: 1px solid var(--line); }
+.rules li:first-child { border-top: 0; padding-top: 0; }
+footer .wrap { border-top: 1px solid var(--line); border-top-width: 1px; padding: 2rem 1.75rem 3.5rem; color: var(--quiet); }
+footer p { max-width: 52rem; }
+
+@media (max-width: 62rem) {
+  section { display: block; }
+  section > .head { padding-top: 2.5rem; }
+  section > .body { padding-top: .5rem; border-left: 0; }
+  .lab { grid-template-columns: 1fr; }
+  .proof { position: sticky; bottom: 0; border-left: 0; border-top: 1px solid #6d6d6d; }
+  .proof > div { position: static; padding: 1rem 1.25rem 1.2rem; }
+  .proof dt { margin-top: .5rem; }
+  .proof dd { font-size: 1.05rem; }
+  .proof .said { min-height: 2.7em; }
+  .cells { grid-template-columns: 1fr 1fr; }
+  .cells li:nth-child(odd) { border-left: 0; }
+  .cells li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .dots { grid-template-columns: repeat(27, 1fr); gap: 5px; }
 }
 @media (max-width: 40rem) {
-  body { font-size: 16px; }
-  .wrap { padding: 0 1.1rem 0 1.5rem; }
-  section { padding-top: 2.75rem; }
-  h1 { margin-top: 2rem; }
-  #sum { font-size: 1.15rem; }
-  #sheet > div { padding: 1.1rem 1.1rem 1.25rem; }
-  .fix dd { font-size: 2.9rem; }
-  .tally { column-gap: .7rem; }
-  .tally .mark { width: .78rem; height: .78rem; }
-  .tally .marks { gap: .2rem; }
-  #items > li { grid-template-columns: 1fr; }
-  form { grid-column: 1; }
-  .pair { grid-template-columns: 1fr; gap: .9rem; }
-  /* The error name sits above its row of agents, so nothing scrolls sideways. */
-  #chart table, #chart tbody { display: block; }
-  #chart thead { display: block; }
-  #chart tr { display: grid; }
-  #chart tr { grid-template-columns: repeat(var(--agents), 1fr); }
-  #chart thead th:first-child { display: none; }
-  #chart thead th { padding: .4rem .5rem; font-size: 1.05rem; }
-  #chart tbody th { grid-column: 1 / -1; padding: .65rem 0 0; font-weight: 600; }
-  #chart tr.proof td { grid-column: 1 / -1; }
-  .cell { flex-direction: column; align-items: flex-start; gap: .25rem; padding: .5rem; height: 100%; line-height: 1.25; }
+  .wrap { width: 100%; border-width: 0; }
+  .bar .wrap, .hero, #month, section > .head, section > .body, .cells li, footer .wrap { padding-left: 1.15rem; padding-right: 1.15rem; }
+  .bar .wrap { min-height: 3.6rem; }
+  .bar nav a { padding: .55rem .6rem; }
+  .hero { padding-top: 3.25rem; padding-bottom: 2.25rem; }
+  .switch button { padding: .3rem .8rem; }
+  .dots { grid-template-columns: repeat(18, 1fr); }
+  .rows li { grid-template-columns: 1fr; }
+  .rows form { grid-column: 1; }
+  .rows .act { justify-self: start; margin-top: .5rem; }
+  /* The error's name sits above its row of agents, so nothing scrolls sideways. */
+  .lab table, .lab tbody, .lab thead { display: block; }
+  .lab tr { display: grid; grid-template-columns: repeat(var(--agents), 1fr); border-bottom: 1px solid var(--line); padding: 0 .5rem; }
+  .lab th, .lab td { border: 0; }
+  .lab thead th { padding: .7rem .65rem; }
+  .lab thead th:first-child { display: none; }
+  .lab tbody th { grid-column: 1 / -1; padding: .75rem .65rem 0 !important; }
+  .lab td { padding: 0 !important; }
+  .cell { flex-direction: column; align-items: flex-start; justify-content: center; gap: .3rem; padding: .45rem .65rem; line-height: 1.2; }
+  .cells { grid-template-columns: 1fr; }
+  .cells li { border-left: 0; border-top: 1px solid var(--line); }
+  .cells li:first-child { border-top: 0; }
 }
-@media (max-width: 26rem) { #steps { grid-template-columns: 1fr; } #steps li { padding-left: 0; background: none; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
-@media print {
-  #cover { background: none; color: var(--ink); padding-bottom: 1rem; } #cover::before, #agents, .act, form { display: none; }
-  #sheet { margin-top: 0; } h1 { font-size: 4rem; margin-top: 1rem; } section { padding-top: 1.5rem; break-inside: avoid; }
-}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media print { :root { color-scheme: light; --bg: #fff; --panel: #fff; --raise: #fff; --line: #bbb; --text: #000; --quiet: #444; --miss: #b0003a; } .bar { position: static; } .act, .switch, .rows form { display: none; } .dots i, .dot, .mark { print-color-adjust: exact; background-color: #999; } }
 </style>
 </head>
 <body>
-<header id="cover">
-  <div class="wrap">
-    <div id="top"><p><strong>BlindSpot</strong>Tests your reconciliation agent before you sign the month</p><a id="try" href="/try">Hide your own mistakes</a><nav id="agents" aria-label="Agent under test"></nav></div>
+<header class="bar"><div class="wrap"><a class="brand" href="#decision">BlindSpot</a>
+  <nav aria-label="Pages"><a href="#lab">Blind spots</a><a id="try" href="/try">Try to fool it</a></nav></div></header>
+<main class="wrap">
+  <div class="hero">
     <h1 id="decision" aria-live="polite">Loading</h1>
     <p id="sum"></p>
+    <div class="actions" id="actions"></div>
   </div>
-</header>
-<main class="wrap" id="main"></main>
-<footer class="wrap"><p>All records here are made up. Agents are shown without their real names. This covers 15 error types only. The agent was tested on 10 of them. A good result does not mean the books are clean.</p></footer>
+  <div id="parts"></div>
+</main>
+<footer><div class="wrap"><p>All records here are made up. Agents are shown without their real names. We test agents on 10 error types and check the month for 15. A good result does not mean the books are clean.</p></div></footer>
 
 <script id="data" type="application/json">[{"agent": "agent_a", "month": "August 2026", "payments": 214, "planted": 30, "seconds": 6.3, "gate": {"passed": true, "rules": [{"name": "Nothing lost", "passed": true, "detail": "Every error can still be found in the agent's own files"}, {"name": "Known results reproduced", "passed": true, "detail": "Matches the agent's own published or measured numbers, which are not shown here"}, {"name": "Not flagging everything", "passed": true, "detail": "21 of 214 payments flagged before any error was hidden"}, {"name": "Answers understood", "passed": true, "detail": "Every flag the agent raised was traced to a record"}]}, "halted": null, "why": null, "map": [{"type": "fee_too_high", "title": "Fee too high", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_WflZpKlYKfuPoi", "amount": 1159, "what": "Fee is ₹24.82, but the agreed rate gives ₹15.00", "result": "caught", "said": "The fee is above the agreed rate."}, {"record": "pay_rEpRX22eVxVar6", "amount": 851, "what": "Fee is ₹7.21, but the agreed rate gives ₹0.00", "result": "caught", "said": "The fee is above the agreed rate."}, {"record": "pay_J4iqEH3IPAWZsg", "amount": 590, "what": "Fee is ₹17.61, but the agreed rate gives ₹12.61", "result": "caught", "said": "The fee is above the agreed rate."}]}, {"type": "gst_wrong", "title": "Wrong GST on the fee", "status": "blind", "planted": 3, "caught": 0, "halted": 0, "examples": [{"record": "pay_s8u5Z5TerO4Qcv", "amount": 150, "what": "GST on the fee is ₹4.20, but 18% gives ₹2.70", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}, {"record": "pay_jhK4UORsdmuMFy", "amount": 394, "what": "GST on the fee is ₹11.02, but 18% gives ₹7.08", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}, {"record": "pay_D7BQl7FOLECz0g", "amount": 3545, "what": "GST on the fee is ₹99.26, but 18% gives ₹63.81", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}]}, {"type": "bank_missing", "title": "Bank credit missing", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "setl_970L39odPzLvDE", "amount": 3555416, "what": "₹35,554.16 was settled on 2026-08-15 but never reached the bank", "result": "caught", "said": "No bank credit was found for this settlement."}, {"record": "setl_wWVFQKCxUTvuRQ", "amount": 4543285, "what": "₹45,432.85 was settled on 2026-08-11 but never reached the bank", "result": "caught", "said": "No bank credit was found for this settlement."}, {"record": "setl_cHZV0lLHhYhDzs", "amount": 3146766, "what": "₹31,467.66 was settled on 2026-08-08 but never reached the bank", "result": "caught", "said": "No bank credit was found for this settlement."}]}, {"type": "bank_short", "title": "Bank credit too small", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "setl_zad480Ff1wR0Nj", "amount": 34002, "what": "The bank received ₹13,010.07 of ₹13,350.09", "result": "caught", "said": "The bank credit doesn't equal the settlement."}, {"record": "setl_tDVBoDLOkiD3o0", "amount": 16233, "what": "The bank received ₹54,411.65 of ₹54,573.98", "result": "caught", "said": "The bank credit doesn't equal the settlement."}, {"record": "setl_wWVFQKCxUTvuRQ", "amount": 48782, "what": "The bank received ₹44,945.03 of ₹45,432.85", "result": "caught", "said": "The bank credit doesn't equal the settlement."}]}, {"type": "bank_twice", "title": "Bank credited twice", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "setl_7kE8ghP1YpWF9g", "amount": 2815606, "what": "The bank credited ₹56,312.12 for a ₹28,156.06 settlement", "result": "caught", "said": "The settlement was credited twice."}, {"record": "setl_cHZV0lLHhYhDzs", "amount": 3146766, "what": "The bank credited ₹62,935.32 for a ₹31,467.66 settlement", "result": "caught", "said": "The settlement was credited twice."}, {"record": "setl_PBNXvVF2kG7LFm", "amount": 1816720, "what": "The bank credited ₹36,334.40 for a ₹18,167.20 settlement", "result": "caught", "said": "The settlement was credited twice."}]}, {"type": "failed_settled", "title": "Failed payment settled", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_mTICFCeom4W9ko", "amount": 200305, "what": "Payment failed but ₹2,003.05 was settled", "result": "caught", "said": "The payment is marked failed, but money moved."}, {"record": "pay_C76e9k2NWvrkhh", "amount": 75522, "what": "Payment failed but ₹755.22 was settled", "result": "caught", "said": "The payment is marked failed, but money moved."}, {"record": "pay_Ahe4beLzcvKkxp", "amount": 1990230, "what": "Payment failed but ₹19,902.30 was settled", "result": "caught", "said": "The payment is marked failed, but money moved."}]}, {"type": "never_settled", "title": "Payment never settled", "status": "blind", "planted": 3, "caught": 0, "halted": 0, "examples": [{"record": "pay_Q7O10DQS3CVsaW", "amount": 72333, "what": "₹723.33 was paid on 2026-08-01 but never settled", "result": "missed", "said": "Nothing reported"}, {"record": "pay_sIk6Fk9Mn0MM2t", "amount": 136600, "what": "₹1,366.00 was paid on 2026-08-11 but never settled", "result": "missed", "said": "Nothing reported"}, {"record": "pay_sQCDX6Jp9dwy58", "amount": 216123, "what": "₹2,161.23 was paid on 2026-08-18 but never settled", "result": "missed", "said": "Nothing reported"}]}, {"type": "settled_twice", "title": "Payment settled twice", "status": "blind", "planted": 3, "caught": 0, "halted": 0, "examples": [{"record": "pay_kuVg12tsu9zeec", "amount": 149687, "what": "One payment was settled 2 times, ₹1,496.87 too much", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}, {"record": "pay_Y5YGzcvgKCCjHs", "amount": 147226, "what": "One payment was settled 2 times, ₹1,472.26 too much", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}, {"record": "pay_s4KDNK58WQHFIs", "amount": 255248, "what": "One payment was settled 2 times, ₹2,552.48 too much", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}]}, {"type": "refund_twice", "title": "Refund taken twice", "status": "blind", "planted": 3, "caught": 0, "halted": 0, "examples": [{"record": "pay_NgZ2JnnTgKv9Iu", "amount": 294766, "what": "₹5,895.32 was deducted for refunds, ₹2,947.66 too much", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}, {"record": "pay_tAfGVHvufj785n", "amount": 213035, "what": "₹4,260.70 was deducted for refunds, ₹2,130.35 too much", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}, {"record": "pay_MHHFSIukmJLbjM", "amount": 149378, "what": "₹2,987.56 was deducted for refunds, ₹1,493.78 too much", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}]}, {"type": "settled_less", "title": "Settled for less than paid", "status": "blind", "planted": 3, "caught": 0, "halted": 0, "examples": [{"record": "pay_TzAG4srL7lbhIL", "amount": 126079, "what": "The customer paid ₹12,607.85 but only ₹11,347.06 was settled", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}, {"record": "pay_CETDszjx97MEuf", "amount": 153251, "what": "The customer paid ₹15,325.04 but only ₹13,792.53 was settled", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}, {"record": "pay_xA2TAgpn3YLENy", "amount": 32448, "what": "The customer paid ₹3,244.75 but only ₹2,920.27 was settled", "result": "missed", "said": "Matched. The amounts agree exactly. Confidence 1.00."}]}], "items": [{"id": "b792ecbecf7a", "source": "blindspot", "type": "settled_less", "record_id": "pay_qF7nzCBvM5jB8a", "amount": 22055, "message": "The customer paid ₹2,205.47 but only ₹1,984.92 was settled", "agent_missed": true, "resolution": null, "agent_said": null, "title": "Settled for less than paid"}, {"id": "ac3ec5c8bbc3", "source": "blindspot", "type": "bank_twice", "record_id": "setl_ACAReWWzBc0hNa", "amount": 4477173, "message": "The bank credited ₹89,543.46 for a ₹44,771.73 settlement", "agent_missed": false, "resolution": null, "agent_said": "The settlement was credited twice.", "title": "Bank credited twice"}, {"id": "eec5b3fdee1a", "source": "blindspot", "type": "failed_settled", "record_id": "pay_6BX5MKWSlzjbQu", "amount": 125344, "message": "Payment failed but ₹1,253.44 was settled", "agent_missed": false, "resolution": null, "agent_said": "The payment is marked failed, but money moved.", "title": "Failed payment settled"}], "gaps": [], "match_rate": {"agent": 0.9018691588785047, "checked": 0.8364485981308412}, "decision": "DON'T SIGN", "limits": "This covers these 10 error types only.", "reworded": true}, {"agent": "agent_b", "month": "August 2026", "payments": 214, "planted": 27, "seconds": 3.5, "gate": {"passed": true, "rules": [{"name": "Nothing lost", "passed": true, "detail": "Every error can still be found in the agent's own files"}, {"name": "Known results reproduced", "passed": true, "detail": "Matches the agent's own published or measured numbers, which are not shown here"}, {"name": "Not flagging everything", "passed": true, "detail": "3 of 214 payments flagged before any error was hidden"}, {"name": "Answers understood", "passed": true, "detail": "Every flag the agent raised was traced to a record"}]}, "halted": null, "why": null, "map": [{"type": "fee_too_high", "title": "Fee too high", "status": "not_testable", "planted": 0, "caught": 0, "halted": 0, "examples": []}, {"type": "gst_wrong", "title": "Wrong GST on the fee", "status": "blind", "planted": 3, "caught": 0, "halted": 0, "examples": [{"record": "pay_btGDzxbOvgwPUz", "amount": 408, "what": "GST on the fee is ₹11.42, but 18% gives ₹7.34", "result": "missed", "said": "Nothing reported"}, {"record": "pay_xhVSDqw6Cn98km", "amount": 279, "what": "GST on the fee is ₹7.83, but 18% gives ₹5.04", "result": "missed", "said": "Nothing reported"}, {"record": "pay_sswedkVtEYV4rB", "amount": 876, "what": "GST on the fee is ₹24.53, but 18% gives ₹15.77", "result": "missed", "said": "Nothing reported"}]}, {"type": "bank_missing", "title": "Bank credit missing", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "setl_awhrZtcwweejMx", "amount": 2183092, "what": "₹21,830.92 was settled on 2026-08-10 but never reached the bank", "result": "caught", "said": "No bank credit was found for this settlement."}, {"record": "setl_yKWoFKm3ErsTXh", "amount": 2269923, "what": "₹22,699.23 was settled on 2026-08-07 but never reached the bank", "result": "caught", "said": "No bank credit was found for this settlement."}, {"record": "setl_jWZrUty329N3wb", "amount": 188671, "what": "₹1,886.71 was settled on 2026-08-14 but never reached the bank", "result": "caught", "said": "No bank credit was found for this settlement."}]}, {"type": "bank_short", "title": "Bank credit too small", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "setl_tZqeM60IB7R4FE", "amount": 28647, "what": "The bank received ₹14,676.90 of ₹14,963.37", "result": "caught", "said": "The bank credit doesn't equal the settlement."}, {"record": "setl_CqoVGnFEVV6M8m", "amount": 51216, "what": "The bank received ₹11,798.14 of ₹12,310.30", "result": "caught", "said": "The bank credit doesn't equal the settlement."}, {"record": "setl_WfRu1IudGSiDhY", "amount": 18133, "what": "The bank received ₹1,774.45 of ₹1,955.78", "result": "caught", "said": "The bank credit doesn't equal the settlement."}]}, {"type": "bank_twice", "title": "Bank credited twice", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "setl_92SLP6P3QrqoYQ", "amount": 73740, "what": "The bank credited ₹1,474.80 for a ₹737.40 settlement", "result": "caught", "said": "The bank credit doesn't equal the settlement."}, {"record": "setl_d07Nnp5eAMpBbK", "amount": 58490, "what": "The bank credited ₹1,169.80 for a ₹584.90 settlement", "result": "caught", "said": "The bank credit doesn't equal the settlement."}, {"record": "setl_m9ZQU33JWIzLz5", "amount": 192145, "what": "The bank credited ₹3,842.90 for a ₹1,921.45 settlement", "result": "caught", "said": "The bank credit doesn't equal the settlement."}]}, {"type": "failed_settled", "title": "Failed payment settled", "status": "blind", "planted": 3, "caught": 0, "halted": 0, "examples": [{"record": "pay_X0aPguwVJBuVl3", "amount": 172158, "what": "Payment failed but ₹1,721.58 was settled", "result": "missed", "said": "Nothing reported"}, {"record": "pay_hHf9HBqI8AmF4x", "amount": 245077, "what": "Payment failed but ₹2,450.77 was settled", "result": "missed", "said": "Nothing reported"}, {"record": "pay_y2k62fbJfcLBHr", "amount": 117736, "what": "Payment failed but ₹1,177.36 was settled", "result": "missed", "said": "Nothing reported"}]}, {"type": "never_settled", "title": "Payment never settled", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_tdbC0jWuCo9cSJ", "amount": 209562, "what": "₹2,095.62 was paid on 2026-08-02 but never settled", "result": "caught", "said": "This order has no settlement."}, {"record": "pay_giEwO0bi1NicUz", "amount": 231022, "what": "₹2,310.22 was paid on 2026-08-07 but never settled", "result": "caught", "said": "This order has no settlement."}, {"record": "pay_sTyk73QnyBzbCV", "amount": 135842, "what": "₹1,358.42 was paid on 2026-08-05 but never settled", "result": "caught", "said": "This order has no settlement."}]}, {"type": "settled_twice", "title": "Payment settled twice", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_nsAMJ8G2ZKexzj", "amount": 1462643, "what": "One payment was settled 2 times, ₹14,626.43 too much", "result": "caught", "said": "This order has more than one settlement."}, {"record": "pay_xA2TAgpn3YLENy", "amount": 316817, "what": "One payment was settled 2 times, ₹3,168.17 too much", "result": "caught", "said": "This order has more than one settlement."}, {"record": "pay_sQCDX6Jp9dwy58", "amount": 211023, "what": "One payment was settled 2 times, ₹2,110.23 too much", "result": "caught", "said": "This order has more than one settlement."}]}, {"type": "refund_twice", "title": "Refund taken twice", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_FMbSZvLf6ACn17", "amount": 479831, "what": "₹9,596.62 was deducted for refunds, ₹4,798.31 too much", "result": "caught", "said": "The books and the settlement disagree on the amount."}, {"record": "pay_tAfGVHvufj785n", "amount": 85214, "what": "₹1,704.28 was deducted for refunds, ₹852.14 too much", "result": "caught", "said": "The books and the settlement disagree on the amount."}, {"record": "pay_NgZ2JnnTgKv9Iu", "amount": 117906, "what": "₹2,358.12 was deducted for refunds, ₹1,179.06 too much", "result": "caught", "said": "The books and the settlement disagree on the amount."}]}, {"type": "settled_less", "title": "Settled for less than paid", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_3YqZrKHoHqXoWl", "amount": 169375, "what": "The customer paid ₹16,937.50 but only ₹15,243.75 was settled", "result": "caught", "said": "The books and the settlement disagree on the amount."}, {"record": "pay_6BX5MKWSlzjbQu", "amount": 12535, "what": "The customer paid ₹1,253.44 but only ₹1,128.09 was settled", "result": "caught", "said": "The books and the settlement disagree on the amount."}, {"record": "pay_Y5YGzcvgKCCjHs", "amount": 14723, "what": "The customer paid ₹1,472.26 but only ₹1,325.03 was settled", "result": "caught", "said": "The books and the settlement disagree on the amount."}]}], "items": [{"id": "ae044fad7ea4", "source": "blindspot", "type": "failed_settled", "record_id": "pay_s8u5Z5TerO4Qcv", "amount": 1123227, "message": "Payment failed but ₹11,232.27 was settled", "agent_missed": true, "resolution": null, "agent_said": null, "title": "Failed payment settled"}, {"id": "0f3d1005f6ac", "source": "blindspot", "type": "bank_twice", "record_id": "setl_uOE4zWNfCGmXoc", "amount": 1848237, "message": "The bank credited ₹36,964.74 for a ₹18,482.37 settlement", "agent_missed": false, "resolution": null, "agent_said": "The bank credit doesn't equal the settlement.", "title": "Bank credited twice"}, {"id": "e8440affbbd9", "source": "agent", "type": "agent_flag", "record_id": "pay_Sd1dphq1SRpaaH", "amount": 49641, "message": "No bank credit was found for this settlement.", "agent_missed": false, "resolution": null, "agent_said": null, "title": "Reported by the agent"}, {"id": "97b3f74427f3", "source": "blindspot", "type": "settled_less", "record_id": "pay_X9gYfg0iT9DA3N", "amount": 23637, "message": "The customer paid ₹2,363.66 but only ₹2,127.29 was settled", "agent_missed": false, "resolution": null, "agent_said": "The books and the settlement disagree on the amount.", "title": "Settled for less than paid"}], "gaps": [], "match_rate": {"agent": 0.985981308411215, "checked": 0.9813084112149533}, "decision": "DON'T SIGN", "limits": "This covers these 10 error types only.", "reworded": true}, {"agent": "agent_c", "month": "August 2026", "payments": 214, "planted": 30, "seconds": 7.8, "gate": {"passed": true, "rules": [{"name": "Nothing lost", "passed": true, "detail": "Every error can still be found in the agent's own files"}, {"name": "Known results reproduced", "passed": true, "detail": "Matches the agent's own published or measured numbers, which are not shown here"}, {"name": "Not flagging everything", "passed": true, "detail": "5 of 214 payments flagged before any error was hidden"}, {"name": "Answers understood", "passed": true, "detail": "Every flag the agent raised was traced to a record"}]}, "halted": null, "why": null, "map": [{"type": "fee_too_high", "title": "Fee too high", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_btGDzxbOvgwPUz", "amount": 962, "what": "Fee is ₹13.25, but the agreed rate gives ₹5.10", "result": "caught", "said": "The settlement doesn't add up."}, {"record": "pay_ru2iAz8hOUTa6t", "amount": 10973, "what": "Fee is ₹499.83, but the agreed rate gives ₹406.84", "result": "caught", "said": "The settlement doesn't add up."}, {"record": "pay_mTICFCeom4W9ko", "amount": 945, "what": "Fee is ₹13.02, but the agreed rate gives ₹5.01", "result": "caught", "said": "The settlement doesn't add up."}]}, {"type": "gst_wrong", "title": "Wrong GST on the fee", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_CHqUw2RAbqzwKa", "amount": 4110, "what": "GST on the fee is ₹115.08, but 18% gives ₹73.98", "result": "caught", "said": "The settlement doesn't add up."}, {"record": "pay_0yfP2SHZ3CyTak", "amount": 293, "what": "GST on the fee is ₹8.20, but 18% gives ₹5.27", "result": "caught", "said": "The settlement doesn't add up."}, {"record": "pay_giEwO0bi1NicUz", "amount": 173, "what": "GST on the fee is ₹4.85, but 18% gives ₹3.12", "result": "caught", "said": "The settlement doesn't add up."}]}, {"type": "bank_missing", "title": "Bank credit missing", "status": "blind", "planted": 3, "caught": 0, "halted": 0, "examples": [{"record": "setl_tZqeM60IB7R4FE", "amount": 1505378, "what": "₹15,053.78 was settled on 2026-08-04 but never reached the bank", "result": "missed", "said": "Nothing reported"}, {"record": "setl_d07Nnp5eAMpBbK", "amount": 59727, "what": "₹597.27 was settled on 2026-08-14 but never reached the bank", "result": "missed", "said": "Nothing reported"}, {"record": "setl_CqoVGnFEVV6M8m", "amount": 1249627, "what": "₹12,496.27 was settled on 2026-08-05 but never reached the bank", "result": "missed", "said": "Nothing reported"}]}, {"type": "bank_short", "title": "Bank credit too small", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "setl_92SLP6P3QrqoYQ", "amount": 26411, "what": "The bank received ₹488.88 of ₹752.99", "result": "caught", "said": "This bank credit matches no settlement."}, {"record": "setl_KPGykF7PC93Xof", "amount": 16233, "what": "The bank received ₹1,330.13 of ₹1,492.46", "result": "caught", "said": "This bank credit matches no settlement."}, {"record": "setl_uAAkEQO7m2C1gQ", "amount": 42883, "what": "The bank received ₹1,924.14 of ₹2,352.97", "result": "caught", "said": "This bank credit matches no settlement."}]}, {"type": "bank_twice", "title": "Bank credited twice", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "setl_rZceJUiZ4iIn6z", "amount": 171651, "what": "The bank credited ₹3,433.02 for a ₹1,716.51 settlement", "result": "caught", "said": "There is more than one possible match."}, {"record": "setl_iVctvID9TZ2v3I", "amount": 124975, "what": "The bank credited ₹2,499.50 for a ₹1,249.75 settlement", "result": "caught", "said": "There is more than one possible match."}, {"record": "setl_m9ZQU33JWIzLz5", "amount": 192725, "what": "The bank credited ₹3,854.50 for a ₹1,927.25 settlement", "result": "caught", "said": "There is more than one possible match."}]}, {"type": "failed_settled", "title": "Failed payment settled", "status": "blind", "planted": 3, "caught": 0, "halted": 0, "examples": [{"record": "pay_tdbC0jWuCo9cSJ", "amount": 209562, "what": "Payment failed but ₹2,095.62 was settled", "result": "missed", "said": "Nothing reported"}, {"record": "pay_xA2TAgpn3YLENy", "amount": 324475, "what": "Payment failed but ₹3,244.75 was settled", "result": "missed", "said": "Nothing reported"}, {"record": "pay_NgZ2JnnTgKv9Iu", "amount": 294766, "what": "Payment failed but ₹2,947.66 was settled", "result": "missed", "said": "Nothing reported"}]}, {"type": "never_settled", "title": "Payment never settled", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_nsAMJ8G2ZKexzj", "amount": 1497996, "what": "₹14,979.96 was paid on 2026-08-05 but never settled", "result": "caught", "said": "This payment was never settled."}, {"record": "pay_YsxTsB9i639pmB", "amount": 209922, "what": "₹2,099.22 was paid on 2026-08-09 but never settled", "result": "caught", "said": "This payment was never settled."}, {"record": "pay_BwsSykbdASJ723", "amount": 247113, "what": "₹2,471.13 was paid on 2026-08-16 but never settled", "result": "caught", "said": "This payment was never settled."}]}, {"type": "settled_twice", "title": "Payment settled twice", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_FMbSZvLf6ACn17", "amount": 1196039, "what": "One payment was settled 2 times, ₹11,960.39 too much", "result": "caught", "said": "The settlement doesn't add up."}, {"record": "pay_G3Ph9wyIxtoju0", "amount": 249691, "what": "One payment was settled 2 times, ₹2,496.91 too much", "result": "caught", "said": "The settlement doesn't add up."}, {"record": "pay_hHf9HBqI8AmF4x", "amount": 244354, "what": "One payment was settled 2 times, ₹2,443.54 too much", "result": "caught", "said": "The settlement doesn't add up."}]}, {"type": "refund_twice", "title": "Refund taken twice", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_3YqZrKHoHqXoWl", "amount": 677500, "what": "₹13,550.00 was deducted for refunds, ₹6,775.00 too much", "result": "caught", "said": "The settlement doesn't add up."}, {"record": "pay_sswedkVtEYV4rB", "amount": 175235, "what": "₹3,504.70 was deducted for refunds, ₹1,752.35 too much", "result": "caught", "said": "The settlement doesn't add up."}, {"record": "pay_adWzcI9Gvfe3E6", "amount": 512122, "what": "₹10,242.44 was deducted for refunds, ₹5,121.22 too much", "result": "caught", "said": "The settlement doesn't add up."}]}, {"type": "settled_less", "title": "Settled for less than paid", "status": "seen", "planted": 3, "caught": 3, "halted": 0, "examples": [{"record": "pay_thLaBm0PWEECe1", "amount": 223586, "what": "The customer paid ₹22,358.58 but only ₹20,122.72 was settled", "result": "caught", "said": "The settlement doesn't add up."}, {"record": "pay_kbb3yLB2TxNn6j", "amount": 19324, "what": "The customer paid ₹1,932.32 but only ₹1,739.08 was settled", "result": "caught", "said": "The settlement doesn't add up."}, {"record": "pay_Q7O10DQS3CVsaW", "amount": 7234, "what": "The customer paid ₹723.33 but only ₹650.99 was settled", "result": "caught", "said": "The settlement doesn't add up."}]}], "items": [{"id": "ae044fad7ea4", "source": "blindspot", "type": "failed_settled", "record_id": "pay_s8u5Z5TerO4Qcv", "amount": 1123227, "message": "Payment failed but ₹11,232.27 was settled", "agent_missed": true, "resolution": null, "agent_said": null, "title": "Failed payment settled"}, {"id": "0f3d1005f6ac", "source": "blindspot", "type": "bank_twice", "record_id": "setl_uOE4zWNfCGmXoc", "amount": 1859404, "message": "The bank credited ₹37,188.08 for a ₹18,594.04 settlement", "agent_missed": false, "resolution": null, "agent_said": "There is more than one possible match.", "title": "Bank credited twice"}, {"id": "a0d60f65714b", "source": "agent", "type": "agent_flag", "record_id": "setl_47oFsKNrbz29OI", "amount": 131815, "message": "This bank credit matches no settlement.", "agent_missed": false, "resolution": null, "agent_said": null, "title": "Reported by the agent"}, {"id": "1f00ee279609", "source": "agent", "type": "agent_flag", "record_id": "setl_rDd05FRhQty23U", "amount": 126931, "message": "There is more than one possible match.", "agent_missed": false, "resolution": null, "agent_said": null, "title": "Reported by the agent"}, {"id": "3b5329c7bbfe", "source": "agent", "type": "agent_flag", "record_id": "setl_JXmhw2IZr96obC", "amount": 126931, "message": "There is more than one possible match.", "agent_missed": false, "resolution": null, "agent_said": null, "title": "Reported by the agent"}, {"id": "97b3f74427f3", "source": "blindspot", "type": "settled_less", "record_id": "pay_X9gYfg0iT9DA3N", "amount": 23637, "message": "The customer paid ₹2,363.66 but only ₹2,127.29 was settled", "agent_missed": false, "resolution": null, "agent_said": "The settlement doesn't add up.", "title": "Settled for less than paid"}], "gaps": [], "match_rate": {"agent": 0.9766355140186916, "checked": 0.9672897196261683}, "decision": "DON'T SIGN", "limits": "This covers these 10 error types only.", "reworded": true}]</script>
 <script>
 "use strict";
 const saved = JSON.parse(document.getElementById("data").textContent);
-document.getElementById("try").hidden = Boolean(saved);  // a saved copy has no server to check files
-let results = [], chosen = 0, open = null;  // open: "agent|type" of the evidence on show
+document.getElementById("try").hidden = Boolean(saved);  // a saved copy has no server to upload to
+let results = [], chosen = 0, picked = null, timer = 0;  // picked: "agent|type" of the evidence on show
 
-const WORDS = { seen: "Sees it", partly: "Sees some", blind: "Blind", halts: "Stops working", not_testable: "Can't be tested", not_planted: "No room to test" };
-const RESULT = { caught: "caught", missed: "missed", halted: "stopped the agent" };
+const WORDS = { seen: "Sees it", partly: "Sees some", blind: "Blind", halts: "Stops", not_testable: "Can\u2019t test", not_planted: "No room" };
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
 
 // Every value from a result goes through textContent, never through markup.
 function el(tag, props = {}, ...kids) {
@@ -202,42 +247,67 @@ const percent = share => (share * 100).toFixed(1) + "%";
 const agentName = id => id.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const curly = text => text.replace(/'/g, "\u2019");
-const section = (title, lead, ...kids) => el("section", {}, el("h2", { text: curly(title) }), lead ? el("p", { class: "lead", text: curly(lead) }) : null, ...kids);
+const block = (props, title, lead, ...kids) => el("section", props, el("div", { class: "head" }, el("h2", { text: curly(title) }), lead ? el("p", { class: "lead", text: curly(lead) }) : null), el("div", { class: "body" }, ...kids));
 
 function summary(r) {
   if (r.why) return `We can't judge this agent yet. ${r.why.replace(/\.$/, "")}.${r.items.length ? ` Our own checks still found ${plural(r.items.length, "problem")}.` : ""}`;
   const left = r.items.filter(i => !i.resolution), missed = left.filter(i => i.agent_missed);
-  const blind = r.map.filter(m => m.status === "blind").length;
-  if (!left.length) return r.items.length ? "Every problem has a written reason." : `No open problems. ${agentName(r.agent)} is still blind to ${plural(blind, "error type")}.`;
-  const worth = money(missed.reduce((sum, i) => sum + i.amount, 0));
+  const blind = r.map.filter(m => m.status === "blind").length, who = agentName(r.agent);
+  if (!left.length) return r.items.length ? "Every problem has a written reason." : `No open problems. ${who} is still blind to ${plural(blind, "error type")}.`;
   return missed.length
-    ? `${plural(left.length, "problem")} still open in ${r.month}. ${agentName(r.agent)} missed ${missed.length} of them, worth ${worth}, and gave no warning.`
-    : `${plural(left.length, "problem")} still open in ${r.month}. ${agentName(r.agent)} reported all of them.`;
+    ? `${plural(left.length, "problem")} still open. ${who} missed ${missed.length} of them, worth ${money(missed.reduce((sum, i) => sum + i.amount, 0))}, and gave no warning.`
+    : `${plural(left.length, "problem")} still open. ${who} reported all of them.`;
 }
 
-const mark = (x, n) => el("span", { class: `mark ${x.result}`, style: `--n:${n}` });
-
-function sheet(r, fresh) {
-  if (r.match_rate.agent === null) return null;
-  const claim = percent(r.match_rate.agent), real = percent(r.match_rate.checked);
-  const caught = r.map.reduce((sum, m) => sum + m.caught, 0), tested = r.map.filter(m => m.examples.length);
-  let n = 0;
-  const node = el("div", { id: "sheet", class: fresh ? "fresh" : "" },
-    el("div", {}, el("h3", { text: `Matched, out of ${plural(r.payments, "payment")}` }),
-      el("dl", { class: "fix" },
-        el("div", { class: "old" }, el("dt", { text: `${agentName(r.agent)}\u2019s figure` }), el("dd", { text: claim })),
-        el("div", { class: "new" }, el("dt", { text: "After our checks" }), el("dd", { text: real })))),
-    el("div", {}, el("h3", { text: "Errors we hid from it" }),
-      el("div", { class: "tally", "aria-hidden": "true" }, ...tested.map(m => el("span", { class: "marks" }, ...m.examples.map(x => mark(x, n++))))),
-      el("p", { text: r.planted ? `It caught ${caught} of ${r.planted}.` : "This month was too small to hide any." })));
-  if (claim === real) node.dataset.same = "";
+function toggle(label, options, now, choose) {
+  const node = el("div", { class: "switch", role: "group", "aria-label": label }, el("span", { class: "pill" }),
+    ...options.map(([key, text]) => el("button", { type: "button", "data-key": key, text, onclick: () => choose(key) })));
+  node.set = key => {
+    for (const b of node.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.key === String(key)));
+    const on = node.querySelector('[aria-pressed="true"]');
+    node.style.setProperty("--w", `${on.offsetWidth}px`); node.style.setProperty("--x", `${on.offsetLeft}px`);
+  };
+  requestAnimationFrame(() => node.set(node.now ?? now));
+  document.fonts?.ready.then(() => node.isConnected && node.set(node.querySelector('[aria-pressed="true"]')?.dataset.key ?? now));
   return node;
+}
+
+// Digits roll to their new value; screen readers get the plain number.
+function roll(node, text) {
+  node.setAttribute("aria-label", text);
+  if (node.childElementCount !== text.length) node.replaceChildren(...[...text].map(c => /\d/.test(c)
+    ? el("span", { class: "col", style: "--v:0" }, ...Array.from({ length: 10 }, (_, d) => el("b", { text: d }))) : el("span", { text: c })));
+  requestAnimationFrame(() => [...text].forEach((c, n) => /\d/.test(c) && node.children[n].style.setProperty("--v", c)));
+}
+
+function month(r) {
+  if (r.match_rate.agent === null) return null;
+  const total = r.payments, said = Math.round(r.match_rate.agent * total), sure = Math.round(r.match_rate.checked * total);
+  const kinds = Array.from({ length: total }, (_, n) => n < total - said ? "warned" : n < total - sure ? "doubt" : "");
+  // The result holds counts, not positions, so the dots are placed by a fixed shuffle.
+  for (let n = total - 1, seed = 7; n > 0; n--) { seed = (seed * 16807) % 2147483647; const m = seed % (n + 1); [kinds[n], kinds[m]] = [kinds[m], kinds[n]]; }
+  let turn = 0;
+  const number = el("span", { class: "roll", role: "img" }), caption = el("span", { class: "lead" });
+  const key = (kind, count, text) => el("li", {}, el("span", { class: `dot ${kind}` }), el("span", {}, el("b", { text: count }), ` ${text}`));
+  const views = toggle("Whose view of the month", [["agent", `What ${agentName(r.agent)} says`], ["ours", "What we found"]], "agent", view => { clearTimeout(timer); show(view); });
+  const box = el("div", { id: "month" },
+    el("div", { class: "month-top" }, el("div", {}, el("div", { class: "big" }, number), caption), views),
+    el("div", { class: "dots", "aria-hidden": "true" }, ...kinds.map(kind => el("i", { class: kind, style: `--d:${kind === "doubt" ? turn++ : 0}` }))),
+    el("ul", { class: "legend" }, key("", sure, "matched all the way to the bank"), key("warned", total - said, "the agent warned about"),
+      said > sure ? key("doubt", said - sure, "it called matched, but we couldn\u2019t confirm") : null));
+  const show = view => {
+    views.now = view; views.set(view);
+    box.classList.toggle("ours", view === "ours");
+    roll(number, percent(view === "ours" ? r.match_rate.checked : r.match_rate.agent));
+    caption.textContent = view === "ours" && said > sure ? `of ${plural(total, "payment")} really matched, not the ${percent(r.match_rate.agent)} it claimed` : `of ${plural(total, "payment")} matched${view === "ours" ? ", as it said" : ", it says"}`;
+  };
+  box.start = play => { clearTimeout(timer); show(play && !still ? "agent" : "ours"); if (play && !still) timer = setTimeout(() => show("ours"), 1500); };
+  return box;
 }
 
 function itemRow(r, item) {
   const who = item.agent_missed === null ? "Found by our own checks" : item.agent_missed ? `${agentName(r.agent)} missed this` : `${agentName(r.agent)} reported this`;
-  const row = el("li", { class: item.resolution ? "done" : "" },
-    el("span", { class: "amount", text: money(item.amount) }),
+  const row = el("li", { class: item.resolution ? "done" : "" }, el("span", { class: "amount", text: money(item.amount) }),
     el("div", {}, el("div", { class: "message", text: item.message }),
       el("div", { class: item.agent_missed ? "missed-note" : "note", text: who }),
       item.agent_said ? el("div", { class: "note", text: `It said${r.reworded ? ", in our words" : ""}: ${item.agent_said}` }) : null,
@@ -260,80 +330,103 @@ function resolveForm(r, item) {
         method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item_id: item.id, reason: input.value }) });
       const body = await answer.json();
       if (!answer.ok) { error.textContent = body.detail; input.focus(); return; }
-      results[chosen] = body; draw(); document.getElementById("items").scrollIntoView({ block: "nearest" });
+      results[chosen] = body; draw(); ($("items").querySelector("button") || $("decision")).focus({ preventScroll: true });
     } catch { error.textContent = "The BlindSpot server is not answering. Start it again, then retry."; }
   } }, el("label", { text: "Why is this settled?" }, input), el("button", { class: "act main", text: "Resolve" }), error);
 }
 
-function proof(r, m) {
-  const shown = m.examples.find(x => x.result !== "caught") || m.examples[0];
-  return el("div", { class: "pair" },
-    el("div", {}, el("h3", { text: `What we hid from ${agentName(r.agent)}` }), el("p", { text: shown.what }), el("p", { class: "note", text: `${shown.record}, ${RESULT[shown.result]}` })),
-    el("div", {}, el("h3", { text: r.reworded ? "What the agent said, reworded" : "What the agent said" }), el("p", { text: shown.said })));
+// The agent's words settle out of noise, so a change of evidence is noticed.
+function scramble(text) {
+  const shown = el("span", { "aria-hidden": "true", text });
+  if (!still) {
+    const began = performance.now(), noise = "abcdefghikmnoprstuvxyz0123456789";
+    const step = now => {
+      const done = Math.floor((now - began) / 450 * text.length);
+      shown.textContent = text.slice(0, done) + [...text.slice(done)].map(c => c === " " ? c : noise[Math.floor(Math.random() * noise.length)]).join("");
+      if (done < text.length) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  return [el("span", { class: "sr", text }), shown];
 }
 
-function chart() {
+function evidence() {
+  const [agent, type] = picked.split("|"), r = results.find(x => x.agent === agent), m = r.map.find(x => x.type === type);
+  const x = m.examples.find(e => e.result !== "caught") || m.examples[0];
+  return el("div", {}, el("h3", { text: m.title }), el("p", { class: "note", text: `${agentName(agent)} caught ${m.caught} of ${m.planted}` }),
+    el("dl", {}, el("dt", { text: "What we hid" }), el("dd", { text: x.what }),
+      el("dt", { text: r.reworded ? "What the agent said, reworded" : "What the agent said" }), el("dd", { class: `said ${x.result}` }, ...scramble(x.said))));
+}
+
+function lab() {
   const shown = results.filter(r => r.map.length), now = results[chosen].agent;
-  if (!shown.length) return null;
-  const rows = shown[0].map.flatMap((first, n) => {
-    const cells = shown.map(r => {
-      const m = r.map[n], id = `${r.agent}|${m.type}`, label = `${agentName(r.agent)}, ${m.title}: ${WORDS[m.status]}${m.planted ? `, ${m.caught} of ${m.planted} caught` : ""}`;
-      const inside = [m.examples.length ? el("span", { class: "marks" }, ...m.examples.map(mark)) : null, el("span", { class: m.status, text: curly(WORDS[m.status]) })];
-      const cell = m.examples.length
-        ? el("button", { class: "cell", type: "button", "aria-expanded": String(open === id), "aria-label": label, "data-id": id, onclick: () => { open = open === id ? null : id; redrawChart(id); } }, ...inside)
-        : el("div", { class: "cell" }, ...inside);
-      return el("td", { role: "cell", class: r.agent === now ? "on" : "" }, cell);
-    });
-    const row = el("tr", { role: "row" }, el("th", { scope: "row", role: "rowheader", text: first.title }), ...cells);
-    const owner = shown.find(r => open === `${r.agent}|${first.type}`);
-    return owner ? [row, el("tr", { role: "row", class: "proof" }, el("td", { role: "cell", colspan: shown.length + 1 }, proof(owner, owner.map[n])))] : [row];
-  });
-  return el("div", { id: "chart", style: `--agents:${shown.length}` }, el("table", { role: "table" },
+  if (!shown.length || !picked) return null;
+  const panel = el("aside", { class: "proof", "aria-live": "polite", "aria-label": "Evidence" }, evidence());
+  const pick = id => {
+    picked = id;
+    for (const c of table.querySelectorAll("button.cell")) c.setAttribute("aria-pressed", String(c.dataset.id === id));
+    panel.replaceChildren(evidence());
+  };
+  const cell = (r, n) => {
+    const m = r.map[n], id = `${r.agent}|${m.type}`, word = el("span", { class: m.status, text: WORDS[m.status] });
+    if (!m.examples.length) return el("div", { class: "cell" }, word);
+    return el("button", { class: "cell", type: "button", "data-id": id, "aria-pressed": String(id === picked), onclick: () => pick(id),
+      "aria-label": `${agentName(r.agent)}, ${m.title}: ${WORDS[m.status]}, ${m.caught} of ${m.planted} caught` },
+      el("span", { class: "marks" }, ...m.examples.map(x => el("span", { class: `mark ${x.result}` }))), word);
+  };
+  const table = el("table", { role: "table" },
     el("thead", { role: "rowgroup" }, el("tr", { role: "row" }, el("th", { scope: "col", role: "columnheader", text: "Error we hid" }),
       ...shown.map(r => el("th", { scope: "col", role: "columnheader", class: r.agent === now ? "on" : "", text: agentName(r.agent) })))),
-    el("tbody", { role: "rowgroup" }, ...rows)));
-}
-function redrawChart(focus) {
-  document.getElementById("chart").replaceWith(chart());
-  document.querySelector(`[data-id="${CSS.escape(focus)}"]`).focus();
+    el("tbody", { role: "rowgroup" }, ...shown[0].map.map((m, n) => el("tr", { role: "row" }, el("th", { scope: "row", role: "rowheader", text: m.title }), ...shown.map(r => el("td", { role: "cell" }, cell(r, n)))))));
+  return el("div", { class: "lab", style: `--agents:${shown.length}` }, table, panel);
 }
 
-function draw(fresh = false) {  // fresh: play the strike-through once, on load or a change of agent
-  const nav = document.getElementById("agents"), main = document.getElementById("main");
-  if (!results.length) {
-    document.getElementById("decision").textContent = "No results yet";
-    document.getElementById("sum").textContent = "Run \u201cblindspot test\u201d on an agent, then reload this page.";
-    return;
-  }
-  const r = results[chosen], several = results.filter(x => x.map.length).length > 1;
-  nav.replaceChildren(...results.map((x, n) => el("button", { type: "button", "aria-pressed": String(n === chosen), text: agentName(x.agent), onclick: () => { chosen = n; open = firstBlind(); draw(true); document.querySelectorAll("#agents button")[n].focus(); } })));
-  document.getElementById("cover").dataset.decision = r.decision;
-  document.getElementById("decision").textContent = curly(r.decision.charAt(0) + r.decision.slice(1).toLowerCase());
-  document.getElementById("sum").textContent = curly(summary(r));
+const sheet = (name, bad = "") => el("div", { class: name }, ...Array.from({ length: 25 }, (_, n) => el("i", { class: n === 13 ? bad : "" })));
+const STEPS = [
+  ["Copy the month", "The real records are never touched.", () => [sheet(""), sheet("copy")]],
+  ["Hide mistakes", "Three of each kind, in the copy only.", () => [sheet("", "bad turn")]],
+  ["Run the agent", "It isn\u2019t told that anything changed.", () => [sheet("", "bad"), el("span", { class: "scan" })]],
+  ["Find what it missed", "Then check the real month and decide.", () => [sheet("", "bad"), el("span", { class: "ring" })]]];
 
-  const parts = [sheet(r, fresh)];
-  if (r.items.length) parts.push(section("Check these before signing", saved ? "This is a saved copy. Run BlindSpot on your computer to resolve items." : "Each one stays open until someone writes down why it is settled.",
-    el("ul", { id: "items" }, ...r.items.map(i => itemRow(r, i)))));
-  const table = chart();
-  if (table) parts.push(section(several ? "Same errors, different blind spots" : `What ${agentName(r.agent)} can and can't see`,
-    `We hid three of each error in copies of the month and didn't tell the ${several ? "agents" : "agent"}. Choose a cell to see what we hid and what the agent said.`, table,
-    el("ul", { class: "key", "aria-label": "Key" }, el("li", {}, mark({ result: "caught" }, 0), "Caught"), el("li", {}, mark({ result: "missed" }, 0), "Missed"))));
-  if (r.gaps.length) parts.push(section("What we couldn't check", null, el("ul", { class: "rules" }, ...r.gaps.map(g => el("li", { text: g })))));
-  parts.push(section("How the test works", null, el("ol", { id: "steps" }, ...[
-    "Copy the month and hide errors in the copy.", "Run the agent on the copy without telling it.",
-    "See which errors it catches and which it can't.", "Check the real month for all 15 types, then decide."].map(text => el("li", { text: curly(text) })))));
-  const passed = r.gate.rules.filter(g => g.passed).length;
-  parts.push(section("Is this fair to the agent?", "We test our own connection first. If it fails a rule, we show no result for the agent.",
-    el("details", { class: "more", ...(r.gate.passed ? {} : { open: "" }) }, el("summary", { text: `${passed} of ${r.gate.rules.length} rules passed` }),
-      el("ul", { class: "rules" }, ...r.gate.rules.map(g => el("li", {}, el("strong", { text: `${g.name}: ${g.passed ? "passed" : "failed"}` }), el("span", { text: curly(g.detail) }))))),
-    r.reworded ? el("p", { class: "lead", style: "margin-top:1rem", text: "The agents\u2019 exact messages could reveal whose projects these are, so we kept the meaning and changed the wording." }) : null));
-  main.replaceChildren(...parts.filter(p => p !== null));
+function draw(fresh = false) {
+  if (!results.length) { $("decision").textContent = "No results yet"; $("sum").textContent = "Run \u201cblindspot test\u201d on an agent, then reload this page."; return; }
+  const r = results[chosen], several = results.filter(x => x.map.length).length > 1, word = r.decision.charAt(0) + r.decision.slice(1).toLowerCase();
+  document.body.dataset.decision = r.decision;
+  $("decision").textContent = curly(r.why ? word : /limits/i.test(word) ? `Sign ${r.month}, with limits` : `${word} ${r.month}`);
+  $("sum").textContent = curly(summary(r));
+
+  const dots = month(r), parts = [dots];
+  if (r.items.length) parts.push(block({ id: "check" }, "Check these before signing", saved ? "This is a saved copy. Run BlindSpot on your computer to resolve items." : "Each one stays open until someone writes down why it is settled.",
+    el("ul", { id: "items", class: "rows" }, ...r.items.map(i => itemRow(r, i)))));
+  const chart = lab();
+  if (chart) parts.push(block({ id: "lab", class: "wide" }, several ? "Same mistakes, different blind spots" : `What ${agentName(r.agent)} can and can't see`,
+    `We hid three of each mistake and didn't tell the ${several ? "agents" : "agent"}. Pick a cell to see one.`, chart));
+  if (r.gaps.length) parts.push(block({}, "What we couldn't check", null, el("ul", { class: "rules" }, ...r.gaps.map(g => el("li", { text: g })))));
+  parts.push(block({ class: "wide", id: "steps" }, "How the test works", null, el("ol", { class: "cells" }, ...STEPS.map(([title, text, figure]) =>
+    el("li", {}, el("div", { class: "fig", "aria-hidden": "true" }, ...figure()), el("strong", { text: title }), el("span", { text }))))));
+  parts.push(block({ class: "wide" }, "Is this fair to the agent?", `We test our own connection first. If it fails a rule, we show no result for the agent.${r.reworded ? " The agents' exact messages could reveal whose projects these are, so we changed the wording and kept the meaning." : ""}`,
+    el("ul", { class: "cells" }, ...r.gate.rules.map(g => el("li", {}, el("span", { class: g.passed ? "pass" : "fail", text: g.passed ? "\u2713 Passed" : "\u2715 Failed" }), el("strong", { text: g.name }), el("span", { text: curly(g.detail) }))))));
+  $("parts").replaceChildren(...parts.filter(p => p !== null));
+  dots?.start(fresh);
+  new IntersectionObserver((seen, watch) => { if (seen[0].isIntersecting) { $("steps").classList.add("play"); watch.disconnect(); } }, { threshold: .5 }).observe($("steps"));
 }
-const firstBlind = () => { const r = results[chosen], m = r && r.map.find(x => x.status === "blind" && x.examples.length); return m ? `${r.agent}|${m.type}` : null; };
+
+function choose(n) {
+  chosen = Number(n);
+  const r = results[chosen], m = r.map.find(x => x.status === "blind" && x.examples.length) || r.map.find(x => x.examples.length);
+  if (m) picked = `${r.agent}|${m.type}`;
+  else if (!picked) { const other = results.find(x => x.map.some(y => y.examples.length)); if (other) picked = `${other.agent}|${other.map.find(y => y.examples.length).type}`; }
+  agents?.set(chosen);
+  draw(true);
+}
+let agents = null;
 
 (async () => {
-  try { results = saved || await (await fetch("/api/results")).json(); open = firstBlind(); draw(true); }
-  catch { document.getElementById("decision").textContent = "Can\u2019t load"; document.getElementById("sum").textContent = "The BlindSpot server is not answering. Start it with \u201cblindspot serve\u201d, then reload."; }
+  try { results = saved || await (await fetch("/api/results")).json(); }
+  catch { $("decision").textContent = "Can\u2019t load"; $("sum").textContent = "The BlindSpot server is not answering. Start it with \u201cblindspot serve\u201d, then reload."; return; }
+  if (results.length > 1) { agents = toggle("Agent being tested", results.map((r, n) => [n, agentName(r.agent)]), 0, choose); $("actions").append(agents); }
+  if (results.length) choose(0); else draw();
+  addEventListener("resize", () => document.querySelectorAll(".switch").forEach(s => s.set(s.querySelector('[aria-pressed="true"]').dataset.key)));
 })();
 </script>
 </body>
