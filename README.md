@@ -8,8 +8,10 @@ Built for the Razorpay AI Buildathon, Track 04 (AI Finance Controller). All data
 
 ## See it
 
+**[Open the results page](https://dhaksin-kaarthick.github.io/blindspot/)**, or run it yourself:
+
 ```bash
-git clone <this repository> blindspot
+git clone https://github.com/Dhaksin-Kaarthick/blindspot.git
 cd blindspot
 python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[web,dev]"   # macOS and Linux: .venv/bin/python
@@ -18,7 +20,7 @@ python -m venv .venv
 
 Open http://127.0.0.1:8321. It starts with saved results for three real agents, so you need no API key and no downloads. `site/index.html` is the same page as one file.
 
-**Try to fool it.** Choose "Hide your own mistakes" on that page, or open http://127.0.0.1:8321/try. Download a made-up month, hide mistakes in it, upload it and see what our checks find. Then enter your list to get a score. Files are checked on your computer and never saved. This needs the running server, so it isn't in `site/index.html`.
+**Try to fool it.** Choose "Try to fool it" at the top of that page, or open http://127.0.0.1:8321/try. Download a made-up month, hide mistakes in it, upload it and see what our checks find. Then enter your list to get a score. Files are checked on your computer and never saved. This needs the running server, so it isn't in `site/index.html`.
 
 ## What we found
 
