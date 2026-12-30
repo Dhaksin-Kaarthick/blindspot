@@ -19,7 +19,7 @@
 | `scorer.py` | Turns blind runs into the map |
 | `signoff.py` | Open items, match rates, fixed decision rules |
 | `upload.py` | Reads a hand-edited month with clear error messages, runs our checks on it, and scores them against the person's own list. No agent runs and nothing is saved. |
-| `web/` | The page. Listens on this computer only. |
+| `web/` | Three pages: `index.html` (landing, animated with GSAP), `results.html` and `try.html` (upload and score). The last two share `base.js`, and all three share `base.css`. The server listens on this computer only. |
 | `ai.py` | Drafting connections and reading free text. Answers are saved and replayed. Not used by the three agents here, and not yet run live. |
 
 ## The gate

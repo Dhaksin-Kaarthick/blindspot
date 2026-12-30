@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="What three real reconciliation agents could and couldn't see, and whether the month can be signed.">
+<title>BlindSpot: can you sign this month?</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&amp;display=swap">
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="./">BlindSpot</a>
+  <nav aria-label="Pages"><a href="results.html" aria-current="page">Results</a><a href="try.html">Try to fool it</a></nav></div></header>
+<main class="wrap">
+  <div class="hero">
+    <h1 id="decision" tabindex="-1" aria-live="polite">Loading</h1>
+    <p id="sum"></p>
+    <div class="actions"><div id="tabs"></div><a class="act" href="try.html">Check your own file</a></div>
+  </div>
+  <div id="parts"></div>
+</main>
+<footer><div class="wrap"><p>All records here are made up. Agents are shown without their real names. We test agents on 10 error types and check the month for 15. A good result does not mean the books are clean.</p></div></footer>
+
+<script id="data" type="application/json">null</script>
+<script src="base.js"></script>
+<script>
+"use strict";
+let results = [], chosen = 0, picked = null, agents = null;  // picked: "agent|type" of the evidence on show
+const mine = loadMine();
+const WORDS = { seen: "Sees it", partly: "Sees some", blind: "Blind", halts: "Stops", not_testable: "Can\u2019t test", not_planted: "No room" };
+
+function summary(r) {
+  if (r.why) return `We can't judge this agent yet. ${r.why.replace(/\.$/, "")}.${r.items.length ? ` Our own checks still found ${plural(r.items.length, "problem")}.` : ""}`;
+  const left = r.items.filter(i => !i.resolution), missed = left.filter(i => i.agent_missed);
+  const blind = r.map.filter(m => m.status === "blind").length, who = agentName(r.agent);
+  if (!left.length) return r.items.length ? "Every problem has a written reason." : `No open problems. ${who} is still blind to ${plural(blind, "error type")}.`;
+  return missed.length
+    ? `${plural(left.length, "problem")} still open. ${who} missed ${missed.length} of them, worth ${money(missed.reduce((sum, i) => sum + i.amount, 0))}, and gave no warning.`
+    : `${plural(left.length, "problem")} still open. ${who} reported all of them.`;
+}
+
+function resolveForm(r, item) {
+  const input = el("input", { name: "reason", autocomplete: "off" }), error = el("p", { class: "error", role: "alert" });
+  return el("form", { onsubmit: async event => {
+    event.preventDefault();
+    try {
+      const answer = await fetch(`/api/results/${encodeURIComponent(r.agent)}/resolve`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item_id: item.id, reason: input.value }) });
+      const body = await answer.json();
+      if (!answer.ok) { error.textContent = body.detail; input.focus(); return; }
+      results[results.indexOf(r)] = body; draw(); ($("items").querySelector("button") || $("decision")).focus({ preventScroll: true });
+    } catch { error.textContent = "The BlindSpot server is not answering. Start it again, then retry."; }
+  } }, el("label", { text: "Why is this settled?" }, input), el("button", { class: "act main", text: "Resolve" }), error);
+}
+
+// The agent's words settle out of noise, so a change of evidence is noticed.
+function scramble(text) {
+  const shown = el("span", { "aria-hidden": "true", text });
+  if (!still) {
+    const began = performance.now(), noise = "abcdefghikmnoprstuvxyz0123456789";
+    const step = now => {
+      const done = Math.floor((now - began) / 450 * text.length);
+      shown.textContent = text.slice(0, done) + [...text.slice(done)].map(c => c === " " ? c : noise[Math.floor(Math.random() * noise.length)]).join("");
+      if (done < text.length) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  return [el("span", { class: "sr", text }), shown];
+}
+
+function evidence() {
+  const [agent, type] = picked.split("|"), r = results.find(x => x.agent === agent), m = r.map.find(x => x.type === type);
+  const x = m.examples.find(e => e.result !== "caught") || m.examples[0];
+  return el("div", {}, el("h3", { text: m.title }), el("p", { class: "note", text: `${agentName(agent)} caught ${m.caught} of ${m.planted}` }),
+    el("dl", {}, el("dt", { text: "What we hid" }), el("dd", { text: x.what }),
+      el("dt", { text: r.reworded ? "What the agent said, reworded" : "What the agent said" }), el("dd", { class: `said ${x.result}` }, ...scramble(x.said))));
+}
+
+function lab() {
+  const shown = results.filter(r => r.map.length), now = results[chosen].agent;
+  if (!shown.length || !picked) return null;
+  const panel = el("aside", { class: "proof", "aria-live": "polite", "aria-label": "Evidence" }, evidence());
+  const pick = id => {
+    picked = id;
+    for (const c of table.querySelectorAll("button.cell")) c.setAttribute("aria-pressed", String(c.dataset.id === id));
+    panel.replaceChildren(evidence());
+  };
+  const cell = (r, n) => {
+    const m = r.map[n], id = `${r.agent}|${m.type}`, word = el("span", { class: m.status, text: WORDS[m.status] });
+    if (!m.examples.length) return el("div", { class: "cell" }, word);
+    return el("button", { class: "cell", type: "button", "data-id": id, "aria-pressed": String(id === picked), onclick: () => pick(id),
+      "aria-label": `${agentName(r.agent)}, ${m.title}: ${WORDS[m.status]}, ${m.caught} of ${m.planted} caught` },
+      el("span", { class: "marks" }, ...m.examples.map(x => el("span", { class: `mark ${x.result}` }))), word);
+  };
+  const table = el("table", { role: "table" },
+    el("thead", { role: "rowgroup" }, el("tr", { role: "row" }, el("th", { scope: "col", role: "columnheader", text: "Error we hid" }),
+      ...shown.map(r => el("th", { scope: "col", role: "columnheader", class: r.agent === now ? "on" : "", text: agentName(r.agent) })))),
+    el("tbody", { role: "rowgroup" }, ...shown[0].map.map((m, n) => el("tr", { role: "row" }, el("th", { scope: "row", role: "rowheader", text: m.title }), ...shown.map(r => el("td", { role: "cell" }, cell(r, n)))))));
+  return el("div", { class: "lab", style: `--agents:${shown.length}` }, table, panel);
+}
+
+const sheet = (name, bad = "") => el("div", { class: name }, ...Array.from({ length: 25 }, (_, n) => el("i", { class: n === 13 ? bad : "" })));
+const STEPS = [
+  ["Copy the month", "The real records are never touched.", () => [sheet(""), sheet("copy")]],
+  ["Hide mistakes", "Three of each kind, in the copy only.", () => [sheet("", "bad turn")]],
+  ["Run the agent", "It isn\u2019t told that anything changed.", () => [sheet("", "bad"), el("span", { class: "scan" })]],
+  ["Find what it missed", "Then check the real month and decide.", () => [sheet("", "bad"), el("span", { class: "ring" })]]];
+
+function draw(fresh = false) {
+  if (chosen !== "mine" && !results.length) { $("decision").textContent = "No results yet"; $("sum").textContent = "Run \u201cblindspot test\u201d on an agent, then reload this page."; return; }
+  if (chosen === "mine") return drawMine(mine, fresh);
+  const r = results[chosen], several = results.filter(x => x.map.length).length > 1;
+  decide(r);
+  $("sum").textContent = curly(summary(r));
+
+  const dots = month(r), parts = [dots];
+  if (r.items.length) parts.push(block({ id: "check" }, "Check these before signing", saved ? "This is a saved copy. Run BlindSpot on your computer to resolve items." : "Each one stays open until someone writes down why it is settled.",
+    el("ul", { id: "items", class: "rows" }, ...r.items.map(i => itemRow(r, i, saved ? null : resolveForm)))));
+  const chart = lab();
+  if (chart) parts.push(block({ id: "lab", class: "wide" }, several ? "Same mistakes, different blind spots" : `What ${agentName(r.agent)} can and can't see`,
+    `We hid three of each mistake and didn't tell the ${several ? "agents" : "agent"}. Pick a cell to see one.`, chart));
+  if (r.gaps.length) parts.push(block({}, "What we couldn't check", null, el("ul", { class: "rules" }, ...r.gaps.map(g => el("li", { text: g })))));
+  parts.push(block({ class: "wide", id: "steps" }, "How the test works", null, el("ol", { class: "cells" }, ...STEPS.map(([title, text, figure]) =>
+    el("li", {}, el("div", { class: "fig", "aria-hidden": "true" }, ...figure()), el("strong", { text: title }), el("span", { text }))))));
+  parts.push(block({ class: "wide" }, "Is this fair to the agent?", `We test our own connection first. If it fails a rule, we show no result for the agent.${r.reworded ? " The agents' exact messages could reveal whose projects these are, so we changed the wording and kept the meaning." : ""}`,
+    el("ul", { class: "cells" }, ...r.gate.rules.map(g => el("li", {}, el("span", { class: g.passed ? "pass" : "fail", text: g.passed ? "\u2713 Passed" : "\u2715 Failed" }), el("strong", { text: g.name }), el("span", { text: curly(g.detail) }))))));
+  $("parts").replaceChildren(...parts.filter(p => p !== null));
+  dots?.start(fresh);
+  new IntersectionObserver((seen, watch) => { if (seen[0].isIntersecting) { $("steps").classList.add("play"); watch.disconnect(); } }, { threshold: .5 }).observe($("steps"));
+}
+
+function choose(n) {
+  chosen = n === "mine" ? n : Number(n);
+  agents?.set(chosen);
+  if (chosen === "mine") return draw(true);
+  const r = results[chosen], m = r.map.find(x => x.status === "blind" && x.examples.length) || r.map.find(x => x.examples.length);
+  if (m) picked = `${r.agent}|${m.type}`;
+  else if (!picked) { const other = results.find(x => x.map.some(y => y.examples.length)); if (other) picked = `${other.agent}|${other.map.find(y => y.examples.length).type}`; }
+  draw(true);
+}
+function tabs() {
+  const options = [...results.map((r, n) => [n, agentName(r.agent)]), ...(mine ? [["mine", "Your file"]] : [])];
+  agents = options.length > 1 ? toggle("Whose result", options, chosen, choose) : null;
+  $("tabs").replaceChildren(...(agents ? [agents] : []));
+}
+
+(async () => {
+  try { results = saved || await (await fetch("/api/results")).json(); }
+  catch { $("decision").textContent = "Can\u2019t load"; $("sum").textContent = "The BlindSpot server is not answering. Start it with \u201cblindspot serve\u201d, then reload."; return; }
+  if (mine) chosen = "mine";
+  tabs();
+  if (mine || results.length) choose(chosen); else draw();
+})();
+</script>
+</body>
+</html>

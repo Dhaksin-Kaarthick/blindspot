@@ -2,7 +2,7 @@
 
 Our own score only covers mistakes we thought of. This test needs someone else. **Done by an AI assistant, see the results below. Not yet done by a person.**
 
-**The easy way:** open https://dhaksin-kaarthick.github.io/blindspot/#yours, or run `python -m blindspot.cli serve` and open http://127.0.0.1:8321/#yours. It gives you the file, checks your copy, then scores it against your list. Write the score down, because it isn't saved.
+**The easy way:** open https://dhaksin-kaarthick.github.io/blindspot/try.html, or run `python -m blindspot.cli serve` and open http://127.0.0.1:8321/try.html. It gives you the file, checks your copy, then scores it against your list. Write the score down, because it isn't saved.
 
 The steps below do the same by hand.
 

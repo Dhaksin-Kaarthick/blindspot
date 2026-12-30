@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Hide mistakes in a made-up month of payments and see which ones BlindSpot finds.">
+<title>BlindSpot: try to fool it</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&amp;display=swap">
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="./">BlindSpot</a>
+  <nav aria-label="Pages"><a href="results.html">Results</a><a href="try.html" aria-current="page">Try to fool it</a></nav></div></header>
+<main class="wrap">
+  <div class="hero">
+    <h1 id="decision" tabindex="-1" aria-live="polite">Can you fool it?</h1>
+    <p id="sum">Hide mistakes in a made-up month of payments. This page then changes to show what our checks find.</p>
+    <div class="actions"><button class="act main" type="button" id="pick">Check your file</button></div>
+  </div>
+  <div id="parts"></div>
+  <section id="yours">
+    <div class="head"><h2 id="title">Hide your mistakes</h2><p class="lead">Your file is checked on this computer and forgotten when you close this tab.</p></div>
+    <div class="body"><ol class="how">
+      <li>Download the sample and open it in Notepad or any text editor.</li>
+      <li>Hide about 5 mistakes that could cost a real shop money. Change an amount, a fee or a status, or delete or copy a whole { … } block.</li>
+      <li>Amounts are in paise, so 100000 means ₹1,000.00. Type numbers without quotes or commas.</li>
+      <li>Write down the id of each record you change, then save the file.</li>
+    </ol>
+    <a class="act" id="sample" href="records.json" download="records.json">Download the sample</a>
+    <label class="drop"><span role="status"><b id="name">Drop your edited file here</b><span id="hint">or click to choose it</span></span>
+      <input type="file" id="file" aria-label="Your edited file" accept=".json,.txt,application/json"></label>
+    <p class="error" id="problem" role="alert"></p></div>
+  </section>
+</main>
+<footer><div class="wrap"><p>All records here are made up. These are BlindSpot’s own checks, with no agent involved. They cover 15 error types, so a good result does not mean the file is clean.</p></div></footer>
+
+<script id="data" type="application/json">[]</script>
+<script src="base.js"></script>
+<script>
+"use strict";
+let mine = null, turn = 0;  // turn: a slow answer for an older file is dropped
+
+function busy(name) {
+  $("pick").textContent = name ? "Checking\u2026" : mine ? "Check another file" : "Check your file";
+  $("pick").setAttribute("aria-busy", String(Boolean(name)));
+  $("name").textContent = name ? `Checking ${name}` : mine ? "Drop another file here" : "Drop your edited file here";
+  $("hint").textContent = name ? saved ? "The first time takes a few seconds" : "" : "or click to choose it";
+}
+
+async function take(file) {
+  const now = ++turn;
+  $("problem").textContent = "";
+  busy(file.name);
+  try {
+    if (file.size > 2_000_000) throw new Error("That file is too big. The sample is about 25 KB, and the limit is 2 MB.");
+    let bytes;
+    try { bytes = new Uint8Array(await file.arrayBuffer()); }
+    catch { throw new Error("The file changed after you chose it. Choose it again."); }
+    const wide = bytes[0] === 0xff && bytes[1] === 0xfe;  // Notepad's "UTF-16 LE"
+    const text = new TextDecoder(wide ? "utf-16le" : "utf-8").decode(bytes), result = await ask(text);
+    if (now !== turn) return;
+    mine = { name: file.name, text, result };
+    keepMine(mine); busy(null); drawMine(mine, true);
+    $("decision").focus({ preventScroll: true });
+    scrollTo({ top: 0 });
+  } catch (error) {
+    if (now !== turn) return;
+    busy(null);
+    $("problem").textContent = error.message;
+    $("problem").scrollIntoView({ block: "center" });
+  }
+}
+
+$("pick").addEventListener("click", () => { warmUp(); $("file").click(); });
+$("file").addEventListener("click", warmUp);
+$("file").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (file) take(file).finally(() => { event.target.value = ""; });  // so the same file can be chosen again after an edit
+});
+const holdsFile = event => event.dataTransfer?.types.includes("Files");
+addEventListener("dragover", event => { if (holdsFile(event)) { event.preventDefault(); document.body.classList.add("dropping"); warmUp(); } });
+addEventListener("dragleave", event => { if (!event.relatedTarget) document.body.classList.remove("dropping"); });
+addEventListener("drop", event => {
+  document.body.classList.remove("dropping");
+  if (!holdsFile(event)) return;
+  event.preventDefault();
+  if (event.dataTransfer.files[0]) take(event.dataTransfer.files[0]);
+});
+
+mine = loadMine();
+if (mine) { busy(null); drawMine(mine, true); }
+</script>
+</body>
+</html>

@@ -173,10 +173,9 @@ def client(tmp_path):
     return TestClient(create_app(tmp_path))
 
 
-def test_the_old_upload_address_leads_to_the_main_page(client):
-    answer = client.get("/try", follow_redirects=False)
-    assert answer.status_code in (302, 307) and answer.headers["location"] == "/#yours"
-    assert 'id="yours"' in client.get("/").text
+def test_the_old_upload_address_still_works(client):
+    page = client.get("/try")
+    assert page.status_code == 200 and page.url.path == "/try.html" and 'type="file"' in page.text
 
 
 def test_the_sample_is_served(client):
@@ -204,9 +203,9 @@ def test_a_huge_file_is_refused(client):
     assert client.post("/api/check", content=b" " * (MAX_BYTES + 1)).status_code == 413
 
 
-# --- The main page shows an upload the way it shows an agent ---
+# --- An upload is drawn the way an agent's result is ---
 
-def test_an_upload_has_what_the_main_page_draws():
+def test_an_upload_has_what_the_pages_draw():
     r = check_upload(edited(two))
     assert r["month"] == "August 2026" and r["agent"] is None and r["map"] == []
     assert r["dots"]["matched"] + r["dots"]["problem"] + r["dots"]["waiting"] == r["payments"]

@@ -8,7 +8,7 @@ Built for the Razorpay AI Buildathon, Track 04 (AI Finance Controller). All data
 
 ## See it
 
-**[Open the results page](https://dhaksin-kaarthick.github.io/blindspot/)**, or run it yourself:
+**[Open BlindSpot](https://dhaksin-kaarthick.github.io/blindspot/)**, or run it yourself:
 
 ```bash
 git clone https://github.com/Dhaksin-Kaarthick/blindspot.git
@@ -20,7 +20,7 @@ python -m venv .venv
 
 Open http://127.0.0.1:8321. It starts with saved results for three real agents, so you need no API key and no downloads. `blindspot export` writes the hosted copy to `site/`.
 
-**Try to fool it.** On the [results page](https://dhaksin-kaarthick.github.io/blindspot/#yours) or your own copy, download a made-up month, hide mistakes in it and drop the file back on the page. The whole page changes to show what our checks find in it. Then enter your list to get a score. The file is checked on your computer and never sent anywhere: the hosted page has no server, so it runs the same Python code inside your browser with [Pyodide](https://pyodide.org). The first check there downloads about 6 MB. Agents can't be run on an uploaded file.
+**Try to fool it.** On the [upload page](https://dhaksin-kaarthick.github.io/blindspot/try.html) or your own copy, download a made-up month, hide mistakes in it and drop the file back on the page. The page changes to show what our checks find in it, and the results page gets a "Your file" tab. Then enter your list to get a score. The file is checked on your computer and never sent anywhere: the hosted page has no server, so it runs the same Python code inside your browser with [Pyodide](https://pyodide.org). The first check there downloads about 6 MB. Agents can't be run on an uploaded file.
 
 ## What we found
 

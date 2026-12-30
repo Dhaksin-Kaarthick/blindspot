@@ -142,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--port", type=int, default=8321)
     p.set_defaults(run=_serve)
 
-    p = commands.add_parser("export", help="write the results page as one file")
+    p = commands.add_parser("export", help="write the pages as files any host can serve")
     p.add_argument("--results", type=Path, default=Path("results"))
     p.add_argument("--out", type=Path, default=Path("site"))
     p.set_defaults(run=_export)
