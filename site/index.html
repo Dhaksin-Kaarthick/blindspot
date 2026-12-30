@@ -44,7 +44,7 @@ a { color: inherit; }
 
 .hero { padding: 5.5rem 1.75rem 3rem; }
 h1 { font-size: clamp(3.1rem, 9.2vw, 7.5rem); font-weight: 620; font-stretch: 86%; line-height: .94; letter-spacing: -.018em; text-wrap: balance; }
-#sum { margin-top: 1.4rem; font-size: clamp(1.2rem, 2.1vw, 1.55rem); line-height: 1.35; color: var(--quiet); max-width: 42rem; text-wrap: pretty; }
+#sum { margin-top: 1.4rem; font-size: clamp(1.2rem, 2.1vw, 1.55rem); line-height: 1.35; color: var(--quiet); max-width: 42rem; text-wrap: pretty; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; align-items: center; margin-top: 2.25rem; }
 
 .act { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .35rem 1.15rem; border-radius: 10px; cursor: pointer; text-decoration: none;
@@ -78,17 +78,20 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.35rem); font-weight: 600; font-stretch: 90%
 .roll { display: inline-flex; font-size: clamp(3.4rem, 8vw, 5.6rem); font-weight: 600; font-stretch: 86%; line-height: 1; letter-spacing: -.02em; height: 1em; overflow: hidden; }
 .roll .col { display: block; transform: translateY(calc(var(--v) * -1em)); transition: transform .85s var(--ease); }
 .roll .col b { display: block; height: 1em; font-weight: inherit; }
-.dots { display: grid; grid-template-columns: repeat(43, 1fr); gap: clamp(3px, .55vw, 9px); margin: 1.9rem 0 1.7rem; }
+.dots { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 2rem)); gap: clamp(3px, .55vw, 9px); margin: 1.9rem 0 1.7rem; }
+.dots.many { gap: 2px; }
 .dots i { aspect-ratio: 1; border-radius: 50%; background: #dcdcdc; transition: background .3s, transform .5s var(--ease), border-radius .3s, opacity .3s; transition-delay: calc(var(--d) * 22ms); }
 .dots .warned { background: none; box-shadow: inset 0 0 0 2px var(--warn); }
 .ours .dots i { opacity: .3; transition-delay: 0s; }
-.ours .dots .warned { opacity: 1; }
+.dots .waiting { background: none; box-shadow: inset 0 0 0 2px #8b8b8b; }
+.ours .dots .warned, .ours .dots .waiting { opacity: 1; }
 .ours .dots .doubt { opacity: 1; background: var(--miss); border-radius: 12%; transform: rotate(45deg) scale(.95); transition-delay: calc(var(--d) * 34ms + .15s); }
 .legend { display: flex; flex-wrap: wrap; gap: .4rem 2rem; color: var(--quiet); }
 .legend li { display: flex; align-items: center; gap: .6rem; }
 .legend b { color: var(--text); font-weight: 600; }
 .dot { flex: none; width: .8rem; height: .8rem; border-radius: 50%; background: #dcdcdc; }
 .dot.warned { background: none; box-shadow: inset 0 0 0 2px var(--warn); }
+.dot.waiting { background: none; box-shadow: inset 0 0 0 2px #8b8b8b; }
 .dot.doubt { background: var(--miss); border-radius: 12%; transform: rotate(45deg) scale(.85); }
 
 .rows li { display: grid; grid-template-columns: 8.5rem 1fr auto; gap: .2rem 1.5rem; align-items: start; padding: 1.35rem 0; border-top: 1px solid var(--line); }
@@ -106,6 +109,31 @@ form input { display: block; width: 100%; min-height: 2.75rem; margin-top: .3rem
 form input::placeholder { color: #8b8b8b; }
 .error { flex-basis: 100%; color: var(--miss); }
 .error:empty { display: none; }
+
+/* Upload. The real file input covers the area, so it works by click, by keyboard and by dropping. */
+.how { counter-reset: s; }
+.how li { counter-increment: s; display: grid; grid-template-columns: 2.4rem 1fr; padding: 1rem 0; border-top: 1px solid var(--line); }
+.how li:first-child { border-top: 0; padding-top: 0; }
+.how li::before { content: counter(s); color: var(--quiet); }
+.how + .act { margin: .4rem 0 2rem; }
+.drop { position: relative; display: grid; place-items: center; text-align: center; min-height: 13rem; padding: 1.5rem; color: var(--quiet); background: var(--panel); border: 1.5px dashed #6a6a6a; border-radius: 16px; transition: border-color .2s, background .2s; }
+.drop:hover, .drop:focus-within, .dropping .drop { border-color: var(--text); background: var(--raise); }
+.drop:focus-within { outline: 2px solid #7db4ff; outline-offset: 3px; }
+.drop b { display: block; color: var(--text); font-size: 1.35rem; font-weight: 600; overflow-wrap: anywhere; }
+.drop input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.drop + .error { margin-top: 1rem; font-size: 1.15rem; }
+/* The whole page takes a dropped file, and says so while one is over it. */
+body::after { content: "Drop it to check it"; position: fixed; inset: .75rem; z-index: 9; display: grid; place-items: center; font-size: 2rem; font-weight: 600; background: rgb(13 13 13 / .88); border: 2px dashed var(--text); border-radius: 20px; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .15s ease-out, visibility .15s; }
+body.dropping::after { visibility: visible; opacity: 1; }
+.act[aria-busy="true"] { color: var(--quiet); }
+
+fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 1rem 0; min-width: 0; display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; }
+.mistakes { flex-basis: 100%; }
+legend { float: left; width: 100%; padding: 0; font-weight: 600; }
+.score { font-size: clamp(3rem, 8vw, 5rem); font-weight: 600; font-stretch: 86%; line-height: 1; letter-spacing: -.02em; }
+.tally { font-size: 1.2rem; color: var(--quiet); margin: .8rem 0 2rem; }
+.verdict { font-size: 1.2rem; font-weight: 600; color: var(--good); }
+.verdict.no { color: var(--miss); }
 
 /* Pick a cell on the left, read the evidence on the right. */
 .lab { display: grid; grid-template-columns: 1fr minmax(20rem, 26rem); }
@@ -177,7 +205,7 @@ footer p { max-width: 52rem; }
   .cells { grid-template-columns: 1fr 1fr; }
   .cells li:nth-child(odd) { border-left: 0; }
   .cells li:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .dots { grid-template-columns: repeat(27, 1fr); gap: 5px; }
+  .dots { grid-template-columns: repeat(var(--cols-m), minmax(0, 2rem)); gap: 5px; }
 }
 @media (max-width: 40rem) {
   .wrap { width: 100%; border-width: 0; }
@@ -185,8 +213,8 @@ footer p { max-width: 52rem; }
   .bar .wrap { min-height: 3.6rem; }
   .bar nav a { padding: .55rem .6rem; }
   .hero { padding-top: 3.25rem; padding-bottom: 2.25rem; }
-  .switch button { padding: .3rem .8rem; }
-  .dots { grid-template-columns: repeat(18, 1fr); }
+  .switch button { padding: .3rem .6rem; white-space: nowrap; }
+  .dots { grid-template-columns: repeat(var(--cols-s), minmax(0, 2rem)); }
   .rows li { grid-template-columns: 1fr; }
   .rows form { grid-column: 1; }
   .rows .act { justify-self: start; margin-top: .5rem; }
@@ -204,19 +232,33 @@ footer p { max-width: 52rem; }
   .cells li:first-child { border-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
-@media print { :root { color-scheme: light; --bg: #fff; --panel: #fff; --raise: #fff; --line: #bbb; --text: #000; --quiet: #444; --miss: #b0003a; } .bar { position: static; } .act, .switch, .rows form { display: none; } .dots i, .dot, .mark { print-color-adjust: exact; background-color: #999; } }
+@media print { :root { color-scheme: light; --bg: #fff; --panel: #fff; --raise: #fff; --line: #bbb; --text: #000; --quiet: #444; --miss: #b0003a; } .bar { position: static; } #yours, .act, .switch, .rows form { display: none; } .dots i, .dot, .mark { print-color-adjust: exact; background-color: #999; } }
 </style>
 </head>
 <body>
 <header class="bar"><div class="wrap"><a class="brand" href="#decision">BlindSpot</a>
-  <nav aria-label="Pages"><a href="#lab">Blind spots</a><a id="try" href="/try">Try to fool it</a></nav></div></header>
+  <nav aria-label="Pages"><a id="to-lab" href="#lab">Blind spots</a><a href="#yours">Try to fool it</a></nav></div></header>
 <main class="wrap">
   <div class="hero">
-    <h1 id="decision" aria-live="polite">Loading</h1>
+    <h1 id="decision" tabindex="-1" aria-live="polite">Loading</h1>
     <p id="sum"></p>
-    <div class="actions" id="actions"></div>
+    <div class="actions"><div id="tabs"></div><button class="act" type="button" id="pick">Check your own file</button></div>
   </div>
   <div id="parts"></div>
+  <section id="yours">
+    <div class="head"><h2>Try to fool it</h2><p class="lead">Hide mistakes in a made-up month and this page changes to show what we find. Your file is checked on this computer and forgotten when you close this tab.</p></div>
+    <div class="body"><ol class="how">
+      <li>Download the sample and open it in Notepad or any text editor.</li>
+      <li>Hide about 5 mistakes that could cost a real shop money. Change an amount, a fee or a status, or delete or copy a whole { … } block.</li>
+      <li>Amounts are in paise, so 100000 means ₹1,000.00. Type numbers without quotes or commas.</li>
+      <li>Write down the id of each record you change, then save the file.</li>
+    </ol>
+    <a class="act" id="sample" href="/api/sample" download="records.json">Download the sample</a>
+    <label class="drop"><span role="status"><b id="name">Drop your edited file here</b><span id="hint">or click to choose it</span></span>
+      <input type="file" id="file" aria-label="Your edited file" accept=".json,.txt,application/json"></label>
+    <p class="error" id="problem" role="alert"></p></div>
+  </section>
+  <div id="more"></div>
 </main>
 <footer><div class="wrap"><p>All records here are made up. Agents are shown without their real names. We test agents on 10 error types and check the month for 15. A good result does not mean the books are clean.</p></div></footer>
 
@@ -224,10 +266,11 @@ footer p { max-width: 52rem; }
 <script>
 "use strict";
 const saved = JSON.parse(document.getElementById("data").textContent);
-document.getElementById("try").hidden = Boolean(saved);  // a saved copy has no server to upload to
 let results = [], chosen = 0, picked = null, timer = 0;  // picked: "agent|type" of the evidence on show
+let mine = null, turn = 0;  // mine: the uploaded file and its result; turn: a slow answer for an older file is dropped
 
 const WORDS = { seen: "Sees it", partly: "Sees some", blind: "Blind", halts: "Stops", not_testable: "Can\u2019t test", not_planted: "No room" };
+if (saved) document.getElementById("sample").href = "records.json";
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = id => document.getElementById(id);
 
@@ -259,6 +302,11 @@ function summary(r) {
     : `${plural(left.length, "problem")} still open. ${who} reported all of them.`;
 }
 
+function summaryOfMine({ name, result: r }) {
+  return r.items.length ? `We found ${plural(r.items.length, "problem")} in ${name}. Enter your list below to see what we missed.`
+    : `We found none of the ${r.types} error types we look for in ${name}. If you hid something, we missed it. Enter your list below.`;
+}
+
 function toggle(label, options, now, choose) {
   const node = el("div", { class: "switch", role: "group", "aria-label": label }, el("span", { class: "pill" }),
     ...options.map(([key, text]) => el("button", { type: "button", "data-key": key, text, onclick: () => choose(key) })));
@@ -281,20 +329,32 @@ function roll(node, text) {
 }
 
 function month(r) {
-  if (r.match_rate.agent === null) return null;
-  const total = r.payments, said = Math.round(r.match_rate.agent * total), sure = Math.round(r.match_rate.checked * total);
-  const kinds = Array.from({ length: total }, (_, n) => n < total - said ? "warned" : n < total - sure ? "doubt" : "");
+  const total = r.payments, own = r.dots;  // own: an upload has our counts and no agent's
+  if (own ? !total : r.match_rate.agent === null) return null;
+  const said = own ? total - own.waiting : Math.round(r.match_rate.agent * total), sure = own ? own.matched : Math.round(r.match_rate.checked * total);
+  const kinds = Array.from({ length: total }, (_, n) => n < total - said ? own ? "waiting" : "warned" : n < total - sure ? "doubt" : "");
   // The result holds counts, not positions, so the dots are placed by a fixed shuffle.
   for (let n = total - 1, seed = 7; n > 0; n--) { seed = (seed * 16807) % 2147483647; const m = seed % (n + 1); [kinds[n], kinds[m]] = [kinds[m], kinds[n]]; }
-  let turn = 0;
+  let order = 0;
+  const across = shape => Math.max(6, Math.round(Math.sqrt(total * shape)));  // columns for a block that much wider than tall
   const number = el("span", { class: "roll", role: "img" }), caption = el("span", { class: "lead" });
   const key = (kind, count, text) => el("li", {}, el("span", { class: `dot ${kind}` }), el("span", {}, el("b", { text: count }), ` ${text}`));
-  const views = toggle("Whose view of the month", [["agent", `What ${agentName(r.agent)} says`], ["ours", "What we found"]], "agent", view => { clearTimeout(timer); show(view); });
+  const views = own ? null : toggle("Whose view of the month", [["agent", `What ${agentName(r.agent)} says`], ["ours", "What we found"]], "agent", view => { clearTimeout(timer); show(view); });
   const box = el("div", { id: "month" },
     el("div", { class: "month-top" }, el("div", {}, el("div", { class: "big" }, number), caption), views),
-    el("div", { class: "dots", "aria-hidden": "true" }, ...kinds.map(kind => el("i", { class: kind, style: `--d:${kind === "doubt" ? turn++ : 0}` }))),
-    el("ul", { class: "legend" }, key("", sure, "matched all the way to the bank"), key("warned", total - said, "the agent warned about"),
-      said > sure ? key("doubt", said - sure, "it called matched, but we couldn\u2019t confirm") : null));
+    el("div", { class: total > 600 ? "dots many" : "dots", "aria-hidden": "true", style: `--cols:${across(8.6)};--cols-m:${across(3.4)};--cols-s:${across(1.5)}` }, ...kinds.map(kind => el("i", { class: kind, style: `--d:${kind === "doubt" ? Math.min(order++, 40) : 0}` }))),
+    el("ul", { class: "legend" }, key("", sure, "matched all the way to the bank"),
+      own ? total > said ? key("waiting", total - said, "not in the bank yet") : null : key("warned", total - said, "the agent warned about"),
+      said > sure ? key("doubt", said - sure, own ? "touched by a problem we found" : "it called matched, but we couldn\u2019t confirm") : null));
+  if (own) {
+    box.start = play => {
+      clearTimeout(timer);
+      const land = () => { box.classList.toggle("ours", said > sure); roll(number, percent(sure / total)); };
+      caption.textContent = `of ${plural(total, "payment")} matched all the way to the bank`;
+      if (play && !still) { roll(number, percent(said / total)); timer = setTimeout(land, 700); } else land();
+    };
+    return box;
+  }
   const show = view => {
     views.now = view; views.set(view);
     box.classList.toggle("ours", view === "ours");
@@ -306,14 +366,14 @@ function month(r) {
 }
 
 function itemRow(r, item) {
-  const who = item.agent_missed === null ? "Found by our own checks" : item.agent_missed ? `${agentName(r.agent)} missed this` : `${agentName(r.agent)} reported this`;
+  const who = !r.agent ? item.title : item.agent_missed === null ? "Found by our own checks" : item.agent_missed ? `${agentName(r.agent)} missed this` : `${agentName(r.agent)} reported this`;
   const row = el("li", { class: item.resolution ? "done" : "" }, el("span", { class: "amount", text: money(item.amount) }),
     el("div", {}, el("div", { class: "message", text: item.message }),
       el("div", { class: item.agent_missed ? "missed-note" : "note", text: who }),
       item.agent_said ? el("div", { class: "note", text: `It said${r.reworded ? ", in our words" : ""}: ${item.agent_said}` }) : null,
       el("div", { class: "note", text: item.record_id }),
       item.resolution ? el("div", { text: `Resolved: ${item.resolution}` }) : null));
-  if (!item.resolution && !saved) {
+  if (r.agent && !item.resolution && !saved) {
     const button = el("button", { class: "act", type: "button", text: "Resolve", "aria-label": `Resolve ${item.record_id}` });
     button.addEventListener("click", () => { button.hidden = true; row.append(resolveForm(r, item)); row.querySelector("input").focus(); });
     row.append(button);
@@ -330,7 +390,7 @@ function resolveForm(r, item) {
         method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item_id: item.id, reason: input.value }) });
       const body = await answer.json();
       if (!answer.ok) { error.textContent = body.detail; input.focus(); return; }
-      results[chosen] = body; draw(); ($("items").querySelector("button") || $("decision")).focus({ preventScroll: true });
+      results[results.indexOf(r)] = body; draw(); ($("items").querySelector("button") || $("decision")).focus({ preventScroll: true });
     } catch { error.textContent = "The BlindSpot server is not answering. Start it again, then retry."; }
   } }, el("label", { text: "Why is this settled?" }, input), el("button", { class: "act main", text: "Resolve" }), error);
 }
@@ -388,44 +448,199 @@ const STEPS = [
   ["Run the agent", "It isn\u2019t told that anything changed.", () => [sheet("", "bad"), el("span", { class: "scan" })]],
   ["Find what it missed", "Then check the real month and decide.", () => [sheet("", "bad"), el("span", { class: "ring" })]]];
 
+function drawMine(fresh) {
+  const r = mine.result, dots = month(r);
+  $("sum").textContent = curly(summaryOfMine(mine));
+  mine.list ??= listForm();  // kept, so a half-written list survives a look at an agent
+  $("parts").replaceChildren(...[dots,
+    r.items.length ? block({ id: "check" }, "What we found", "These are BlindSpot's own checks. No agent was involved.", el("ul", { id: "items", class: "rows" }, ...r.items.map(i => itemRow(r, i)))) : null,
+    mine.list,
+    r.gaps.length ? block({}, "What we couldn't check", null, el("ul", { class: "rules" }, ...r.gaps.map(g => el("li", { text: g })))) : null].filter(Boolean));
+  $("more").replaceChildren();
+  $("to-lab").hidden = true;
+  dots?.start(fresh);
+}
+
 function draw(fresh = false) {
-  if (!results.length) { $("decision").textContent = "No results yet"; $("sum").textContent = "Run \u201cblindspot test\u201d on an agent, then reload this page."; return; }
-  const r = results[chosen], several = results.filter(x => x.map.length).length > 1, word = r.decision.charAt(0) + r.decision.slice(1).toLowerCase();
+  if (chosen !== "mine" && !results.length) { $("decision").textContent = "No results yet"; $("sum").textContent = "Run \u201cblindspot test\u201d on an agent, then reload this page."; return; }
+  const r = chosen === "mine" ? mine.result : results[chosen], several = results.filter(x => x.map.length).length > 1, word = r.decision.charAt(0) + r.decision.slice(1).toLowerCase();
   document.body.dataset.decision = r.decision;
   $("decision").textContent = curly(r.why ? word : /limits/i.test(word) ? `Sign ${r.month}, with limits` : `${word} ${r.month}`);
+  clearTimeout(timer);
+  if (chosen === "mine") return drawMine(fresh);
   $("sum").textContent = curly(summary(r));
 
   const dots = month(r), parts = [dots];
   if (r.items.length) parts.push(block({ id: "check" }, "Check these before signing", saved ? "This is a saved copy. Run BlindSpot on your computer to resolve items." : "Each one stays open until someone writes down why it is settled.",
     el("ul", { id: "items", class: "rows" }, ...r.items.map(i => itemRow(r, i)))));
-  const chart = lab();
+  const chart = lab(), more = [];
+  $("to-lab").hidden = !chart;
   if (chart) parts.push(block({ id: "lab", class: "wide" }, several ? "Same mistakes, different blind spots" : `What ${agentName(r.agent)} can and can't see`,
     `We hid three of each mistake and didn't tell the ${several ? "agents" : "agent"}. Pick a cell to see one.`, chart));
   if (r.gaps.length) parts.push(block({}, "What we couldn't check", null, el("ul", { class: "rules" }, ...r.gaps.map(g => el("li", { text: g })))));
-  parts.push(block({ class: "wide", id: "steps" }, "How the test works", null, el("ol", { class: "cells" }, ...STEPS.map(([title, text, figure]) =>
+  more.push(block({ class: "wide", id: "steps" }, "How the test works", null, el("ol", { class: "cells" }, ...STEPS.map(([title, text, figure]) =>
     el("li", {}, el("div", { class: "fig", "aria-hidden": "true" }, ...figure()), el("strong", { text: title }), el("span", { text }))))));
-  parts.push(block({ class: "wide" }, "Is this fair to the agent?", `We test our own connection first. If it fails a rule, we show no result for the agent.${r.reworded ? " The agents' exact messages could reveal whose projects these are, so we changed the wording and kept the meaning." : ""}`,
+  more.push(block({ class: "wide" }, "Is this fair to the agent?", `We test our own connection first. If it fails a rule, we show no result for the agent.${r.reworded ? " The agents' exact messages could reveal whose projects these are, so we changed the wording and kept the meaning." : ""}`,
     el("ul", { class: "cells" }, ...r.gate.rules.map(g => el("li", {}, el("span", { class: g.passed ? "pass" : "fail", text: g.passed ? "\u2713 Passed" : "\u2715 Failed" }), el("strong", { text: g.name }), el("span", { text: curly(g.detail) }))))));
   $("parts").replaceChildren(...parts.filter(p => p !== null));
+  $("more").replaceChildren(...more);
   dots?.start(fresh);
   new IntersectionObserver((seen, watch) => { if (seen[0].isIntersecting) { $("steps").classList.add("play"); watch.disconnect(); } }, { threshold: .5 }).observe($("steps"));
 }
 
 function choose(n) {
-  chosen = Number(n);
+  chosen = n === "mine" ? n : Number(n);
+  agents?.set(chosen);
+  if (chosen === "mine") return draw(true);
   const r = results[chosen], m = r.map.find(x => x.status === "blind" && x.examples.length) || r.map.find(x => x.examples.length);
   if (m) picked = `${r.agent}|${m.type}`;
   else if (!picked) { const other = results.find(x => x.map.some(y => y.examples.length)); if (other) picked = `${other.agent}|${other.map.find(y => y.examples.length).type}`; }
-  agents?.set(chosen);
   draw(true);
 }
 let agents = null;
+function tabs() {
+  const options = [...results.map((r, n) => [n, agentName(r.agent)]), ...(mine ? [["mine", "Your file"]] : [])];
+  agents = options.length > 1 ? toggle("Whose result", options, chosen, choose) : null;
+  $("tabs").replaceChildren(...(agents ? [agents] : []));
+}
+
+// ---- Your own file ----
+// The hosted page has no server, so it runs the same Python checks here, in the visitor's browser.
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+let checker = null;
+function startChecker() {
+  return checker ??= (async () => {
+    await new Promise((done, fail) => document.head.append(el("script", { src: `${PYODIDE}pyodide.js`, crossorigin: "anonymous",
+      integrity: "sha384-0Tw0jFeRF+UzB1HbzjzDi5ZNMyMclQPHmYkEquv9V+lAj/rZBHxu1c35Uq28kDPo", onload: done, onerror: fail })));
+    const [python, code] = await Promise.all([loadPyodide({ indexURL: PYODIDE }), fetch("checker.zip")]);
+    if (!code.ok) throw new Error("no checker.zip");
+    python.unpackArchive(await code.arrayBuffer(), "zip");
+    return python.pyimport("blindspot.upload");
+  })().catch(() => { checker = null; throw new Error("The checker didn\u2019t load. Check your internet connection, then choose the file again."); });
+}
+const warmUp = () => { if (saved) startChecker().catch(() => {}); };  // while the person is still choosing a file
+
+async function ask(text, mistakes) {
+  let body, ok = true;
+  if (saved) {
+    const python = await startChecker();
+    try { body = JSON.parse(mistakes ? python.answer(text, JSON.stringify(mistakes)) : python.answer(text)); }
+    catch { checker = null; throw new Error("Something went wrong while checking. Try again."); }
+  } else {
+    const sent = mistakes ? { headers: { "content-type": "application/json" }, body: JSON.stringify({ text, mistakes }) } : { body: text };
+    try { const answer = await fetch(mistakes ? "/api/score" : "/api/check", { method: "POST", ...sent }); ok = answer.ok; body = await answer.json().catch(() => ({})); }
+    catch { throw new Error("The BlindSpot server is not answering. Start it again, then retry."); }
+  }
+  if (!ok || body.detail) throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Try again.");
+  return body;
+}
+
+function busy(name) {
+  $("pick").textContent = name ? "Checking\u2026" : mine ? "Check another file" : "Check your own file";
+  $("pick").setAttribute("aria-busy", String(Boolean(name)));
+  $("name").textContent = name ? `Checking ${name}` : mine ? "Drop another file here" : "Drop your edited file here";
+  $("hint").textContent = name ? saved ? "The first time takes a few seconds" : "" : "or click to choose it";
+}
+
+async function take(file) {
+  const now = ++turn;
+  $("problem").textContent = "";
+  busy(file.name);
+  try {
+    if (file.size > 2_000_000) throw new Error("That file is too big. The sample is about 25 KB, and the limit is 2 MB.");
+    let bytes;
+    try { bytes = new Uint8Array(await file.arrayBuffer()); }
+    catch { throw new Error("The file changed after you chose it. Choose it again."); }
+    const wide = bytes[0] === 0xff && bytes[1] === 0xfe;  // Notepad's "UTF-16 LE"
+    const text = new TextDecoder(wide ? "utf-16le" : "utf-8").decode(bytes), result = await ask(text);
+    if (now !== turn) return;
+    mine = { name: file.name, text, result };
+    try { sessionStorage.setItem("mine", JSON.stringify(mine)); } catch { sessionStorage.removeItem("mine"); }  // too big to keep over a reload
+    chosen = "mine"; tabs(); busy(null); choose("mine");
+    $("decision").focus({ preventScroll: true });
+    scrollTo({ top: 0 });
+  } catch (error) {
+    if (now !== turn) return;
+    busy(null);
+    $("problem").textContent = error.message;
+    $("problem").scrollIntoView({ block: "center" });
+  }
+}
+
+$("pick").addEventListener("click", () => { warmUp(); $("file").click(); });
+$("file").addEventListener("click", warmUp);
+$("file").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (file) take(file).finally(() => { event.target.value = ""; });  // so the same file can be chosen again after an edit
+});
+const holdsFile = event => event.dataTransfer?.types.includes("Files");
+addEventListener("dragover", event => { if (holdsFile(event)) { event.preventDefault(); document.body.classList.add("dropping"); warmUp(); } });
+addEventListener("dragleave", event => { if (!event.relatedTarget) document.body.classList.remove("dropping"); });
+addEventListener("drop", event => {
+  document.body.classList.remove("dropping");
+  if (!holdsFile(event)) return;
+  event.preventDefault();
+  if (event.dataTransfer.files[0]) take(event.dataTransfer.files[0]);
+});
+
+function listForm() {
+  const owner = mine, rows = el("div", { class: "mistakes" }), error = el("p", { class: "error", role: "alert" }), score = el("div");
+  const number = () => [...rows.children].forEach((row, n) => { row.querySelector("legend").textContent = `Mistake ${n + 1}`; });
+  const add = () => {
+    const row = el("fieldset", {}, el("legend"),
+      el("label", { text: "Id of the record you changed" }, el("input", { name: "id", autocomplete: "off", spellcheck: "false", placeholder: "pay_, order_, bnk_ \u2026" })),
+      el("label", { text: "What you changed" }, el("input", { name: "note", autocomplete: "off" })),
+      el("button", { class: "act", type: "button", text: "Remove", onclick: () => { const next = row.nextElementSibling || row.previousElementSibling; row.remove(); number(); (next ? next.querySelector("input") : more).focus(); } }));
+    rows.append(row); number();
+    return row;
+  };
+  const more = el("button", { class: "act", type: "button", text: "Add another", onclick: () => add().querySelector("input").focus() });
+  for (let n = 0; n < 5; n++) add();
+  const form = el("form", { onsubmit: async event => {
+    event.preventDefault();
+    error.textContent = "";
+    const mistakes = [...rows.children].map(row => ({ id: row.querySelector("[name=id]").value.trim(), note: row.querySelector("[name=note]").value.trim() })).filter(m => m.id || m.note);
+    try { showScore(score, await ask(owner.text, mistakes)); }
+    catch (problem) { error.textContent = problem.message; }
+  } }, rows, more, el("button", { class: "act main", text: "Score it" }), error);
+  return el("div", {}, block({}, "What did you hide?", "One row for each mistake. Leave spare rows empty, and we'll score ourselves against your list.", form), score);
+}
+
+function showScore(place, r) {
+  const total = el("p", { class: "score" }), plain = el("p", { class: "tally", "aria-live": "polite" }), found = r.mistakes.map(m => Boolean(m.item));
+  const count = () => {
+    const caught = found.filter(Boolean).length, missed = r.hidden - caught;
+    total.textContent = `${caught} of ${r.hidden} found`;
+    plain.textContent = `You hid ${plural(r.hidden, "mistake")}. ${!missed ? "Our checks caught them all." : !caught ? "Our checks caught none, so you fooled us." : `Our checks caught ${caught} and missed ${missed}.`}`;
+  };
+  const rows = r.mistakes.map((m, n) => {
+    const verdict = el("span"), button = el("button", { class: "act", type: "button", onclick: () => { found[n] = !found[n]; show(); count(); } });
+    const show = () => {
+      verdict.textContent = found[n] ? "Found" : "Missed"; verdict.className = found[n] ? "verdict" : "verdict no";
+      button.textContent = found[n] ? "Count as missed" : "Count as found"; button.setAttribute("aria-label", `${button.textContent}: ${m.id}`);
+    };
+    show();
+    return el("li", {}, verdict, el("div", {}, el("div", { class: "message", text: m.note || m.id }), m.note ? el("div", { class: "note", text: m.id }) : null,
+      el("div", { text: m.item ? `We said: ${m.item.message}` : "Our checks said nothing about this record." })), button);
+  });
+  count();
+  const box = block({}, "Your score", "Found means our checks raised that record. Missed means they didn't notice your change. If we raised it for the wrong reason, count it as missed.", total, plain, el("ul", { class: "rows" }, ...rows));
+  const others = r.others.length ? block({}, "Also raised, but not on your list", "Either a side effect of one of your changes, something you forgot, or a false alarm.",
+    el("ul", { class: "rows" }, ...r.others.map(i => itemRow({ agent: null }, i)))) : null;
+  place.replaceChildren(...[box, others].filter(Boolean));
+  const title = box.querySelector("h2");
+  title.tabIndex = -1; title.focus({ preventScroll: true });
+  box.scrollIntoView({ block: "start" });
+}
 
 (async () => {
   try { results = saved || await (await fetch("/api/results")).json(); }
   catch { $("decision").textContent = "Can\u2019t load"; $("sum").textContent = "The BlindSpot server is not answering. Start it with \u201cblindspot serve\u201d, then reload."; return; }
-  if (results.length > 1) { agents = toggle("Agent being tested", results.map((r, n) => [n, agentName(r.agent)]), 0, choose); $("actions").append(agents); }
-  if (results.length) choose(0); else draw();
+  try { mine = JSON.parse(sessionStorage.getItem("mine")); } catch { mine = null; }
+  if (mine) { chosen = "mine"; busy(null); }
+  tabs();
+  if (mine || results.length) choose(chosen); else draw();
+  if (location.hash === "#yours") $("yours").scrollIntoView();  // the page above it was still loading
   addEventListener("resize", () => document.querySelectorAll(".switch").forEach(s => s.set(s.querySelector('[aria-pressed="true"]').dataset.key)));
 })();
 </script>

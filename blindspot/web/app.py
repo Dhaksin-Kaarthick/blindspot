@@ -2,18 +2,20 @@
 from __future__ import annotations
 
 import json
+import shutil
+import zipfile
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..session import resolve, save_result
-from ..upload import MAX_BYTES, MAX_MISTAKES, SAMPLE, BadUpload, check_upload, score_upload
+from ..upload import MAX_BYTES, SAMPLE, BadUpload, check_upload, score_upload
 
 PAGE = Path(__file__).with_name("index.html")
-TRY_PAGE = Path(__file__).with_name("try.html")
+ROOT = Path(__file__).resolve().parents[2]
 SLOT = '<script id="data" type="application/json">null</script>'
 
 
@@ -39,12 +41,6 @@ async def _body(request: Request, limit: int) -> bytes:
         if len(body) > limit:
             raise HTTPException(413, "That file is too big. The sample is about 25 KB, and the limit is 2 MB.")
     return bytes(body)
-
-
-def try_page() -> str:
-    """The upload page, in the same style as the results page."""
-    style = PAGE.read_text(encoding="utf-8").split("<style>")[1].split("</style>")[0]
-    return TRY_PAGE.read_text(encoding="utf-8").replace("/*base*/", style)
 
 
 def load_results(folder: Path) -> list[dict]:
@@ -76,9 +72,9 @@ def create_app(folder: Path) -> FastAPI:
         save_result(updated, folder)
         return updated
 
-    @app.get("/try", response_class=HTMLResponse)
-    def try_it() -> str:
-        return try_page()
+    @app.get("/try")
+    def old_upload_page() -> RedirectResponse:
+        return RedirectResponse("/#yours")
 
     @app.get("/api/sample")
     def sample() -> FileResponse:
@@ -98,8 +94,6 @@ def create_app(folder: Path) -> FastAPI:
             sent = MistakeList.model_validate_json(await _body(request, MAX_BYTES * 2))
         except ValidationError as error:
             raise HTTPException(422, "We couldn't read your list. Reload the page and try again.") from error
-        if len(sent.mistakes) > MAX_MISTAKES:
-            raise HTTPException(422, f"List {MAX_MISTAKES} mistakes or fewer.")
         try:
             return score_upload(sent.text, [(m.id, m.note) for m in sent.mistakes])
         except BadUpload as error:
@@ -109,10 +103,15 @@ def create_app(folder: Path) -> FastAPI:
 
 
 def export_site(folder: Path, out: Path) -> None:
-    """One self-contained page with the results inside it."""
+    """The page with the results inside it, plus what it needs to check an upload without a server."""
     data = json.dumps(load_results(folder), ensure_ascii=False).replace("<", "\\u003c")
     page = PAGE.read_text(encoding="utf-8")
     if SLOT not in page:
         raise RuntimeError("index.html has no place for the results")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(page.replace(SLOT, SLOT.replace("null", data)), encoding="utf-8")
+    (out / "index.html").write_text(page.replace(SLOT, SLOT.replace("null", data)), encoding="utf-8", newline="\n")
+    shutil.copyfile(SAMPLE, out / "records.json")
+    with zipfile.ZipFile(out / "checker.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for path in (*sorted((ROOT / "blindspot").glob("*.py")), *sorted((ROOT / "blindspot" / "connectors").glob("*.py")), SAMPLE):
+            # A fixed date, so the file changes only when the code does.
+            z.writestr(zipfile.ZipInfo(path.relative_to(ROOT).as_posix()), path.read_bytes(), zipfile.ZIP_DEFLATED)

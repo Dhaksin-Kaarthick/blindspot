@@ -91,13 +91,18 @@ def decide(*, gate_passed: bool, clean_halted: bool, items: list[OpenItem], gaps
     return "SIGN, WITH LIMITS" if gaps else "SIGN"
 
 
+def trace(month: Month) -> tuple[frozenset[str], frozenset[str]]:
+    """(payments that can be followed to the bank, payments caught up in one of our findings)."""
+    banked = {s.id for s in month.settlements if month.bank_for(s)}
+    traced = frozenset(l.payment_id for l in month.lines if l.kind == "payment" and l.settlement_id in banked)
+    return traced, payments_touched(month, frozenset(f.record_id for f in run_checks(month)))
+
+
 def match_rates(month: Month, clean: AgentRun) -> tuple[float, float]:
     """(as the agent claims it, after our checks), as shares of all payments."""
     total = len(month.payments)
     flagged = payments_touched(month, frozenset(i for f in clean.flags for i in f.record_ids))
-    wrong = payments_touched(month, frozenset(f.record_id for f in run_checks(month)))
-    banked = {s.id for s in month.settlements if month.bank_for(s)}
-    traced = {l.payment_id for l in month.lines if l.kind == "payment" and l.settlement_id in banked}
+    traced, wrong = trace(month)
     claimed = {p.id for p in month.payments} - flagged
     return len(claimed) / total, len((claimed & traced) - wrong) / total
 

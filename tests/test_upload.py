@@ -1,12 +1,15 @@
 """A friend hides errors in a sample month, uploads it, then enters their list for a score."""
 import json
+import subprocess
+import sys
+import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
 
 from blindspot.month import Month
-from blindspot.upload import MAX_BYTES, SAMPLE, BadUpload, check_upload, read_upload, score_upload
-from blindspot.web.app import create_app
+from blindspot.upload import MAX_BYTES, MAX_MISTAKES, SAMPLE, BadUpload, answer, check_upload, read_upload, score_upload
+from blindspot.web.app import create_app, export_site
 
 TEXT = SAMPLE.read_text(encoding="utf-8")
 
@@ -170,9 +173,13 @@ def client(tmp_path):
     return TestClient(create_app(tmp_path))
 
 
-def test_the_page_and_the_sample_are_served(client):
-    page = client.get("/try")
-    assert page.status_code == 200 and "/*base*/" not in page.text and "--miss:" in page.text
+def test_the_old_upload_address_leads_to_the_main_page(client):
+    answer = client.get("/try", follow_redirects=False)
+    assert answer.status_code in (302, 307) and answer.headers["location"] == "/#yours"
+    assert 'id="yours"' in client.get("/").text
+
+
+def test_the_sample_is_served(client):
     sample = client.get("/api/sample")
     assert sample.text == SAMPLE.read_bytes().decode() and 'filename="records.json"' in sample.headers["content-disposition"]
 
@@ -197,11 +204,56 @@ def test_a_huge_file_is_refused(client):
     assert client.post("/api/check", content=b" " * (MAX_BYTES + 1)).status_code == 413
 
 
-def test_the_page_never_builds_html_from_data(client):
-    page = client.get("/try").text
-    assert not any(word in page for word in ("innerHTML", "insertAdjacentHTML", "document.write", "outerHTML"))
+# --- The main page shows an upload the way it shows an agent ---
+
+def test_an_upload_has_what_the_main_page_draws():
+    r = check_upload(edited(two))
+    assert r["month"] == "August 2026" and r["agent"] is None and r["map"] == []
+    assert r["dots"]["matched"] + r["dots"]["problem"] + r["dots"]["waiting"] == r["payments"]
+    assert r["dots"]["problem"] > 0
 
 
-def test_the_results_page_links_to_it_but_a_saved_copy_does_not_show_the_link(client):
-    page = client.get("/").text
-    assert 'id="try" href="/try"' in page and 'getElementById("try").hidden = Boolean(saved)' in page
+def test_a_payment_still_on_its_way_is_not_called_a_problem():
+    assert check_upload(TEXT)["dots"] == {"matched": 28, "problem": 0, "waiting": 2}
+
+
+def test_a_month_with_no_payments_can_be_drawn():
+    def empty(d):
+        for table in ("orders", "payments", "refunds", "settlements", "lines", "bank"):
+            d[table] = []
+    r = check_upload(edited(empty))
+    assert r["payments"] == 0 and r["dots"] == {"matched": 0, "problem": 0, "waiting": 0}
+
+
+# --- The hosted page has no server, so it runs these same checks in the browser ---
+
+def test_the_browser_gets_the_same_answers_as_the_server(client):
+    text, mistakes = edited(two), [{"id": "pay_uhIqDne0R3KHgX", "note": "failed it"}]
+    assert json.loads(answer(text)) == client.post("/api/check", content=text.encode()).json()
+    assert json.loads(answer(text, json.dumps(mistakes))) == client.post("/api/score", json={"text": text, "mistakes": mistakes}).json()
+
+
+def test_the_browser_gets_the_same_plain_words_when_something_is_wrong(client):
+    assert json.loads(answer("{")) == client.post("/api/check", content=b"{").json()
+    many = [{"id": "pay_uhIqDne0R3KHgX", "note": ""}] * (MAX_MISTAKES + 1)
+    refused = client.post("/api/score", json={"text": TEXT, "mistakes": many})
+    assert refused.status_code == 422 and json.loads(answer(TEXT, json.dumps(many))) == refused.json()
+
+
+def test_the_exported_checker_runs_alone_and_holds_nothing_private(tmp_path):
+    export_site(tmp_path / "none", tmp_path / "site")
+    assert (tmp_path / "site" / "records.json").read_bytes() == SAMPLE.read_bytes()
+    with zipfile.ZipFile(tmp_path / "site" / "checker.zip") as z:
+        names = z.namelist()
+        z.extractall(tmp_path / "alone")
+    assert not any("private" in n or "agent" in n for n in names)
+    code = "import sys; sys.path.insert(0, sys.argv[1]); from blindspot.upload import SAMPLE, answer; print(answer(SAMPLE.read_text(encoding='utf-8')))"
+    # -I -S: no installed packages and no project folder, like a browser.
+    ran = subprocess.run([sys.executable, "-I", "-S", "-c", code, str(tmp_path / "alone")], capture_output=True, text=True, check=True)
+    assert json.loads(ran.stdout) == check_upload(TEXT)
+
+
+def test_exporting_twice_gives_the_same_checker(tmp_path):
+    for name in ("a", "b"):
+        export_site(tmp_path / "none", tmp_path / name)
+    assert (tmp_path / "a" / "checker.zip").read_bytes() == (tmp_path / "b" / "checker.zip").read_bytes()

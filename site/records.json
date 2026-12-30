@@ -1,0 +1,1021 @@
+{
+ "orders": [
+  {
+   "id": "order_RnufJZ4W8qM58v",
+   "amount": 39715,
+   "status": "paid",
+   "created_on": "2026-08-01"
+  },
+  {
+   "id": "order_9h94QdDQfsf045",
+   "amount": 246807,
+   "status": "paid",
+   "created_on": "2026-08-01"
+  },
+  {
+   "id": "order_Zkjd1PV7JTzFL2",
+   "amount": 35897,
+   "status": "paid",
+   "created_on": "2026-08-04"
+  },
+  {
+   "id": "order_xCERVmZAp121u4",
+   "amount": 23419,
+   "status": "paid",
+   "created_on": "2026-08-05"
+  },
+  {
+   "id": "order_PiwWd4KIPdbSKN",
+   "amount": 265790,
+   "status": "paid",
+   "created_on": "2026-08-06"
+  },
+  {
+   "id": "order_EWHYAgxh5NqLp4",
+   "amount": 95734,
+   "status": "paid",
+   "created_on": "2026-08-07"
+  },
+  {
+   "id": "order_xOImRnM9tPvNlF",
+   "amount": 255765,
+   "status": "paid",
+   "created_on": "2026-08-07"
+  },
+  {
+   "id": "order_4KAGAyYgB1wExk",
+   "amount": 30446,
+   "status": "paid",
+   "created_on": "2026-08-07"
+  },
+  {
+   "id": "order_vjB4kEswf4pWkA",
+   "amount": 56398,
+   "status": "partially_refunded",
+   "created_on": "2026-08-08"
+  },
+  {
+   "id": "order_emwo2RPX7SlInv",
+   "amount": 24945,
+   "status": "paid",
+   "created_on": "2026-08-08"
+  },
+  {
+   "id": "order_rX7UuDToXc7IVL",
+   "amount": 272585,
+   "status": "partially_refunded",
+   "created_on": "2026-08-09"
+  },
+  {
+   "id": "order_y6jbck87EIFZA3",
+   "amount": 701965,
+   "status": "paid",
+   "created_on": "2026-08-09"
+  },
+  {
+   "id": "order_jqnpvOI3U1lYcR",
+   "amount": 2127418,
+   "status": "partially_refunded",
+   "created_on": "2026-08-10"
+  },
+  {
+   "id": "order_KiABMoZjEfuToS",
+   "amount": 31132,
+   "status": "paid",
+   "created_on": "2026-08-11"
+  },
+  {
+   "id": "order_7CiedaWXqs4o3Z",
+   "amount": 31827,
+   "status": "paid",
+   "created_on": "2026-08-16"
+  },
+  {
+   "id": "order_t4rtPssOw85MbF",
+   "amount": 81887,
+   "status": "paid",
+   "created_on": "2026-08-16"
+  },
+  {
+   "id": "order_c76yMscbToFray",
+   "amount": 35164,
+   "status": "paid",
+   "created_on": "2026-08-17"
+  },
+  {
+   "id": "order_DmvnHl8WwL3jix",
+   "amount": 155684,
+   "status": "paid",
+   "created_on": "2026-08-17"
+  },
+  {
+   "id": "order_QmVyN5OUED4Dct",
+   "amount": 174928,
+   "status": "paid",
+   "created_on": "2026-08-18"
+  },
+  {
+   "id": "order_AEthU298hZsatz",
+   "amount": 40608,
+   "status": "paid",
+   "created_on": "2026-08-18"
+  },
+  {
+   "id": "order_vk2sAxwlQZJoVc",
+   "amount": 230661,
+   "status": "paid",
+   "created_on": "2026-08-20"
+  },
+  {
+   "id": "order_793gSep9IjcCFO",
+   "amount": 288859,
+   "status": "paid",
+   "created_on": "2026-08-21"
+  },
+  {
+   "id": "order_xtRhDo3kJtLbWr",
+   "amount": 288859,
+   "status": "paid",
+   "created_on": "2026-08-21"
+  },
+  {
+   "id": "order_M3XCByOKaMXDI3",
+   "amount": 24133,
+   "status": "paid",
+   "created_on": "2026-08-26"
+  },
+  {
+   "id": "order_jzeaP6Sh7Z6xGL",
+   "amount": 134042,
+   "status": "paid",
+   "created_on": "2026-08-26"
+  },
+  {
+   "id": "order_5ah95TVAM4ByrC",
+   "amount": 43414,
+   "status": "paid",
+   "created_on": "2026-08-27"
+  },
+  {
+   "id": "order_fuMOdcJmSekfaO",
+   "amount": 25954,
+   "status": "paid",
+   "created_on": "2026-08-27"
+  },
+  {
+   "id": "order_PX4Slp4OhPsUeZ",
+   "amount": 24402,
+   "status": "paid",
+   "created_on": "2026-08-27"
+  },
+  {
+   "id": "order_EbUbgiG2jmbdm8",
+   "amount": 2200599,
+   "status": "partially_refunded",
+   "created_on": "2026-08-27"
+  },
+  {
+   "id": "order_GqBZZLRKc7hVF1",
+   "amount": 112029,
+   "status": "partially_refunded",
+   "created_on": "2026-08-28"
+  }
+ ],
+ "payments": [
+  {
+   "id": "pay_uhIqDne0R3KHgX",
+   "order_id": "order_RnufJZ4W8qM58v",
+   "amount": 39715,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-01"
+  },
+  {
+   "id": "pay_8U6GnDTVx6cEcw",
+   "order_id": "order_9h94QdDQfsf045",
+   "amount": 246807,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-01"
+  },
+  {
+   "id": "pay_XjZ4RoPC18g1on",
+   "order_id": "order_Zkjd1PV7JTzFL2",
+   "amount": 35897,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-04"
+  },
+  {
+   "id": "pay_rClKebif2FQWk6",
+   "order_id": "order_xCERVmZAp121u4",
+   "amount": 23419,
+   "method": "wallet",
+   "status": "captured",
+   "captured_on": "2026-08-05"
+  },
+  {
+   "id": "pay_9DUWGFy1xUIRte",
+   "order_id": "order_PiwWd4KIPdbSKN",
+   "amount": 265790,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-06"
+  },
+  {
+   "id": "pay_OvQTKx2swOTaB0",
+   "order_id": "order_EWHYAgxh5NqLp4",
+   "amount": 95734,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-07"
+  },
+  {
+   "id": "pay_eI9ySlDHVtDlJ6",
+   "order_id": "order_xOImRnM9tPvNlF",
+   "amount": 255765,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-07"
+  },
+  {
+   "id": "pay_X6vjq7sERfKer7",
+   "order_id": "order_4KAGAyYgB1wExk",
+   "amount": 30446,
+   "method": "netbanking",
+   "status": "captured",
+   "captured_on": "2026-08-07"
+  },
+  {
+   "id": "pay_UbK6B1Qbeu8OL1",
+   "order_id": "order_vjB4kEswf4pWkA",
+   "amount": 56398,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-08"
+  },
+  {
+   "id": "pay_NoSK65g94fdwCz",
+   "order_id": "order_emwo2RPX7SlInv",
+   "amount": 24945,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-08"
+  },
+  {
+   "id": "pay_flNRDpHBxzCwhE",
+   "order_id": "order_rX7UuDToXc7IVL",
+   "amount": 272585,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-09"
+  },
+  {
+   "id": "pay_6TPALSpu59OEJl",
+   "order_id": "order_y6jbck87EIFZA3",
+   "amount": 701965,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-09"
+  },
+  {
+   "id": "pay_c5C2gkIqs58wZp",
+   "order_id": "order_jqnpvOI3U1lYcR",
+   "amount": 2127418,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-10"
+  },
+  {
+   "id": "pay_yhtgvtNCpqyhWh",
+   "order_id": "order_KiABMoZjEfuToS",
+   "amount": 31132,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-11"
+  },
+  {
+   "id": "pay_bmMyAfj2Xw4JUj",
+   "order_id": "order_7CiedaWXqs4o3Z",
+   "amount": 31827,
+   "method": "netbanking",
+   "status": "captured",
+   "captured_on": "2026-08-16"
+  },
+  {
+   "id": "pay_p12cZodMgssBAZ",
+   "order_id": "order_t4rtPssOw85MbF",
+   "amount": 81887,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-16"
+  },
+  {
+   "id": "pay_xWP3JZZoNIjny6",
+   "order_id": "order_c76yMscbToFray",
+   "amount": 35164,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-17"
+  },
+  {
+   "id": "pay_vUVUKAQ1AlL06f",
+   "order_id": "order_DmvnHl8WwL3jix",
+   "amount": 155684,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-17"
+  },
+  {
+   "id": "pay_IZYFSiUnIk6yOF",
+   "order_id": "order_QmVyN5OUED4Dct",
+   "amount": 174928,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-18"
+  },
+  {
+   "id": "pay_TZD7w7S5GoeDKp",
+   "order_id": "order_AEthU298hZsatz",
+   "amount": 40608,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-18"
+  },
+  {
+   "id": "pay_oPFtGcHk6IGnej",
+   "order_id": "order_vk2sAxwlQZJoVc",
+   "amount": 230661,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-20"
+  },
+  {
+   "id": "pay_Yux4dM2cHvdE8N",
+   "order_id": "order_793gSep9IjcCFO",
+   "amount": 288859,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-21"
+  },
+  {
+   "id": "pay_0kDuriBEGQ2HHl",
+   "order_id": "order_xtRhDo3kJtLbWr",
+   "amount": 288859,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-21"
+  },
+  {
+   "id": "pay_ANMDaShY6o16Au",
+   "order_id": "order_M3XCByOKaMXDI3",
+   "amount": 24133,
+   "method": "card",
+   "status": "captured",
+   "captured_on": "2026-08-26"
+  },
+  {
+   "id": "pay_oNZdXzmgUAcocr",
+   "order_id": "order_jzeaP6Sh7Z6xGL",
+   "amount": 134042,
+   "method": "wallet",
+   "status": "captured",
+   "captured_on": "2026-08-26"
+  },
+  {
+   "id": "pay_bKUe3fQW8rFgR7",
+   "order_id": "order_5ah95TVAM4ByrC",
+   "amount": 43414,
+   "method": "card",
+   "status": "captured",
+   "captured_on": "2026-08-27"
+  },
+  {
+   "id": "pay_rOiMhv97nzRHZL",
+   "order_id": "order_fuMOdcJmSekfaO",
+   "amount": 25954,
+   "method": "netbanking",
+   "status": "captured",
+   "captured_on": "2026-08-27"
+  },
+  {
+   "id": "pay_nLlZy2N8kpLoIp",
+   "order_id": "order_PX4Slp4OhPsUeZ",
+   "amount": 24402,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-27"
+  },
+  {
+   "id": "pay_amxZrO0zRbPRHa",
+   "order_id": "order_EbUbgiG2jmbdm8",
+   "amount": 2200599,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-27"
+  },
+  {
+   "id": "pay_YfJVuueFiOb6Ol",
+   "order_id": "order_GqBZZLRKc7hVF1",
+   "amount": 112029,
+   "method": "upi",
+   "status": "captured",
+   "captured_on": "2026-08-28"
+  }
+ ],
+ "refunds": [
+  {
+   "id": "rfnd_90EQ7RMJvBANPc",
+   "payment_id": "pay_UbK6B1Qbeu8OL1",
+   "amount": 39025,
+   "created_on": "2026-08-09"
+  },
+  {
+   "id": "rfnd_YOH5CsmtKHxKX3",
+   "payment_id": "pay_flNRDpHBxzCwhE",
+   "amount": 134257,
+   "created_on": "2026-08-10"
+  },
+  {
+   "id": "rfnd_tJ4ni0waDSRR4P",
+   "payment_id": "pay_c5C2gkIqs58wZp",
+   "amount": 425483,
+   "created_on": "2026-08-11"
+  },
+  {
+   "id": "rfnd_R8YmdSGDZjBjLI",
+   "payment_id": "pay_c5C2gkIqs58wZp",
+   "amount": 638225,
+   "created_on": "2026-08-11"
+  },
+  {
+   "id": "rfnd_dl3kz0XDMuTY4Z",
+   "payment_id": "pay_amxZrO0zRbPRHa",
+   "amount": 1078922,
+   "created_on": "2026-08-28"
+  },
+  {
+   "id": "rfnd_M0qIh3LfYWN6Ok",
+   "payment_id": "pay_YfJVuueFiOb6Ol",
+   "amount": 50823,
+   "created_on": "2026-08-29"
+  }
+ ],
+ "settlements": [
+  {
+   "id": "setl_ZYaRrx60rkaHh1",
+   "utr": "ma8nfue6knvl80t7",
+   "settled_on": "2026-08-04",
+   "status": "settled"
+  },
+  {
+   "id": "setl_KR4QRCGuqOY90H",
+   "utr": "00vs2rbykehg0go3",
+   "settled_on": "2026-08-06",
+   "status": "settled"
+  },
+  {
+   "id": "setl_pGw2qFja3tr2gl",
+   "utr": "cwjh93pxfz1pyld4",
+   "settled_on": "2026-08-07",
+   "status": "settled"
+  },
+  {
+   "id": "setl_reKgaf9SBykGIc",
+   "utr": "cjp59b3it2pz1ki6",
+   "settled_on": "2026-08-08",
+   "status": "settled"
+  },
+  {
+   "id": "setl_9XJ4inzTbRl3Cy",
+   "utr": "jfq0sylnrk9vms79",
+   "settled_on": "2026-08-10",
+   "status": "settled"
+  },
+  {
+   "id": "setl_E8Mg2FLZ5Uc8Ta",
+   "utr": "ddfys7uphoy2x985",
+   "settled_on": "2026-08-11",
+   "status": "settled"
+  },
+  {
+   "id": "setl_0ZHFcqMq59ePEB",
+   "utr": "3abh6bol4jvi10i2",
+   "settled_on": "2026-08-12",
+   "status": "settled"
+  },
+  {
+   "id": "setl_aV4EvO6QGwFbRl",
+   "utr": "dix5utrm5ptq1fh9",
+   "settled_on": "2026-08-13",
+   "status": "settled"
+  },
+  {
+   "id": "setl_jYG6njYctPtqmR",
+   "utr": "v9bh0k9dnbuidq85",
+   "settled_on": "2026-08-18",
+   "status": "settled"
+  },
+  {
+   "id": "setl_APVTrTMupJI7Nh",
+   "utr": "3m0s2th18fuwyhx4",
+   "settled_on": "2026-08-19",
+   "status": "settled"
+  },
+  {
+   "id": "setl_DZJANby0JA5Sz1",
+   "utr": "lx46aodqtku3vhj7",
+   "settled_on": "2026-08-20",
+   "status": "settled"
+  },
+  {
+   "id": "setl_wpzAzrDp62xWnx",
+   "utr": "519wbwkme8u2u4p0",
+   "settled_on": "2026-08-22",
+   "status": "on_hold"
+  },
+  {
+   "id": "setl_3HjSlhbaWUaDpq",
+   "utr": "eibl1wlsrr6qrze4",
+   "settled_on": "2026-08-24",
+   "status": "settled"
+  },
+  {
+   "id": "setl_4iJTxQA5UQcXQ3",
+   "utr": "nkvs3bvssdhzqf25",
+   "settled_on": "2026-08-28",
+   "status": "settled"
+  },
+  {
+   "id": "setl_mOlJVjIATximiZ",
+   "utr": "wyhiragi5dgaw1l5",
+   "settled_on": "2026-08-29",
+   "status": "settled"
+  },
+  {
+   "id": "setl_TgHrR1OJj1euga",
+   "utr": "2urb5w8wdu40ta59",
+   "settled_on": "2026-08-31",
+   "status": "settled"
+  }
+ ],
+ "lines": [
+  {
+   "id": "pay_uhIqDne0R3KHgX",
+   "settlement_id": "setl_ZYaRrx60rkaHh1",
+   "payment_id": "pay_uhIqDne0R3KHgX",
+   "kind": "payment",
+   "gross": 39715,
+   "fee": 0,
+   "gst": 0,
+   "net": 39715
+  },
+  {
+   "id": "pay_8U6GnDTVx6cEcw",
+   "settlement_id": "setl_ZYaRrx60rkaHh1",
+   "payment_id": "pay_8U6GnDTVx6cEcw",
+   "kind": "payment",
+   "gross": 246807,
+   "fee": 0,
+   "gst": 0,
+   "net": 246807
+  },
+  {
+   "id": "pay_XjZ4RoPC18g1on",
+   "settlement_id": "setl_KR4QRCGuqOY90H",
+   "payment_id": "pay_XjZ4RoPC18g1on",
+   "kind": "payment",
+   "gross": 35897,
+   "fee": 0,
+   "gst": 0,
+   "net": 35897
+  },
+  {
+   "id": "pay_rClKebif2FQWk6",
+   "settlement_id": "setl_pGw2qFja3tr2gl",
+   "payment_id": "pay_rClKebif2FQWk6",
+   "kind": "payment",
+   "gross": 23419,
+   "fee": 422,
+   "gst": 76,
+   "net": 22921
+  },
+  {
+   "id": "pay_9DUWGFy1xUIRte",
+   "settlement_id": "setl_reKgaf9SBykGIc",
+   "payment_id": "pay_9DUWGFy1xUIRte",
+   "kind": "payment",
+   "gross": 265790,
+   "fee": 0,
+   "gst": 0,
+   "net": 265790
+  },
+  {
+   "id": "pay_OvQTKx2swOTaB0",
+   "settlement_id": "setl_9XJ4inzTbRl3Cy",
+   "payment_id": "pay_OvQTKx2swOTaB0",
+   "kind": "payment",
+   "gross": 95734,
+   "fee": 0,
+   "gst": 0,
+   "net": 95734
+  },
+  {
+   "id": "pay_eI9ySlDHVtDlJ6",
+   "settlement_id": "setl_9XJ4inzTbRl3Cy",
+   "payment_id": "pay_eI9ySlDHVtDlJ6",
+   "kind": "payment",
+   "gross": 255765,
+   "fee": 0,
+   "gst": 0,
+   "net": 255765
+  },
+  {
+   "id": "pay_X6vjq7sERfKer7",
+   "settlement_id": "setl_9XJ4inzTbRl3Cy",
+   "payment_id": "pay_X6vjq7sERfKer7",
+   "kind": "payment",
+   "gross": 30446,
+   "fee": 1500,
+   "gst": 270,
+   "net": 28676
+  },
+  {
+   "id": "pay_UbK6B1Qbeu8OL1",
+   "settlement_id": "setl_E8Mg2FLZ5Uc8Ta",
+   "payment_id": "pay_UbK6B1Qbeu8OL1",
+   "kind": "payment",
+   "gross": 56398,
+   "fee": 0,
+   "gst": 0,
+   "net": 56398
+  },
+  {
+   "id": "rfnd_90EQ7RMJvBANPc",
+   "settlement_id": "setl_E8Mg2FLZ5Uc8Ta",
+   "payment_id": "pay_UbK6B1Qbeu8OL1",
+   "kind": "refund",
+   "gross": -39025,
+   "fee": 0,
+   "gst": 0,
+   "net": -39025
+  },
+  {
+   "id": "pay_NoSK65g94fdwCz",
+   "settlement_id": "setl_E8Mg2FLZ5Uc8Ta",
+   "payment_id": "pay_NoSK65g94fdwCz",
+   "kind": "payment",
+   "gross": 24945,
+   "fee": 0,
+   "gst": 0,
+   "net": 24945
+  },
+  {
+   "id": "pay_flNRDpHBxzCwhE",
+   "settlement_id": "setl_E8Mg2FLZ5Uc8Ta",
+   "payment_id": "pay_flNRDpHBxzCwhE",
+   "kind": "payment",
+   "gross": 272585,
+   "fee": 0,
+   "gst": 0,
+   "net": 272585
+  },
+  {
+   "id": "rfnd_YOH5CsmtKHxKX3",
+   "settlement_id": "setl_E8Mg2FLZ5Uc8Ta",
+   "payment_id": "pay_flNRDpHBxzCwhE",
+   "kind": "refund",
+   "gross": -134257,
+   "fee": 0,
+   "gst": 0,
+   "net": -134257
+  },
+  {
+   "id": "pay_6TPALSpu59OEJl",
+   "settlement_id": "setl_E8Mg2FLZ5Uc8Ta",
+   "payment_id": "pay_6TPALSpu59OEJl",
+   "kind": "payment",
+   "gross": 701965,
+   "fee": 0,
+   "gst": 0,
+   "net": 701965
+  },
+  {
+   "id": "pay_c5C2gkIqs58wZp",
+   "settlement_id": "setl_0ZHFcqMq59ePEB",
+   "payment_id": "pay_c5C2gkIqs58wZp",
+   "kind": "payment",
+   "gross": 2127418,
+   "fee": 0,
+   "gst": 0,
+   "net": 2127418
+  },
+  {
+   "id": "rfnd_tJ4ni0waDSRR4P",
+   "settlement_id": "setl_0ZHFcqMq59ePEB",
+   "payment_id": "pay_c5C2gkIqs58wZp",
+   "kind": "refund",
+   "gross": -425483,
+   "fee": 0,
+   "gst": 0,
+   "net": -425483
+  },
+  {
+   "id": "rfnd_R8YmdSGDZjBjLI",
+   "settlement_id": "setl_0ZHFcqMq59ePEB",
+   "payment_id": "pay_c5C2gkIqs58wZp",
+   "kind": "refund",
+   "gross": -638225,
+   "fee": 0,
+   "gst": 0,
+   "net": -638225
+  },
+  {
+   "id": "pay_yhtgvtNCpqyhWh",
+   "settlement_id": "setl_aV4EvO6QGwFbRl",
+   "payment_id": "pay_yhtgvtNCpqyhWh",
+   "kind": "payment",
+   "gross": 31132,
+   "fee": 0,
+   "gst": 0,
+   "net": 31132
+  },
+  {
+   "id": "pay_bmMyAfj2Xw4JUj",
+   "settlement_id": "setl_jYG6njYctPtqmR",
+   "payment_id": "pay_bmMyAfj2Xw4JUj",
+   "kind": "payment",
+   "gross": 31827,
+   "fee": 1500,
+   "gst": 270,
+   "net": 30057
+  },
+  {
+   "id": "pay_p12cZodMgssBAZ",
+   "settlement_id": "setl_jYG6njYctPtqmR",
+   "payment_id": "pay_p12cZodMgssBAZ",
+   "kind": "payment",
+   "gross": 81887,
+   "fee": 0,
+   "gst": 0,
+   "net": 81887
+  },
+  {
+   "id": "pay_xWP3JZZoNIjny6",
+   "settlement_id": "setl_APVTrTMupJI7Nh",
+   "payment_id": "pay_xWP3JZZoNIjny6",
+   "kind": "payment",
+   "gross": 35164,
+   "fee": 0,
+   "gst": 0,
+   "net": 35164
+  },
+  {
+   "id": "pay_vUVUKAQ1AlL06f",
+   "settlement_id": "setl_APVTrTMupJI7Nh",
+   "payment_id": "pay_vUVUKAQ1AlL06f",
+   "kind": "payment",
+   "gross": 155684,
+   "fee": 0,
+   "gst": 0,
+   "net": 155684
+  },
+  {
+   "id": "pay_IZYFSiUnIk6yOF",
+   "settlement_id": "setl_DZJANby0JA5Sz1",
+   "payment_id": "pay_IZYFSiUnIk6yOF",
+   "kind": "payment",
+   "gross": 174928,
+   "fee": 0,
+   "gst": 0,
+   "net": 174928
+  },
+  {
+   "id": "pay_TZD7w7S5GoeDKp",
+   "settlement_id": "setl_DZJANby0JA5Sz1",
+   "payment_id": "pay_TZD7w7S5GoeDKp",
+   "kind": "payment",
+   "gross": 40608,
+   "fee": 0,
+   "gst": 0,
+   "net": 40608
+  },
+  {
+   "id": "pay_oPFtGcHk6IGnej",
+   "settlement_id": "setl_wpzAzrDp62xWnx",
+   "payment_id": "pay_oPFtGcHk6IGnej",
+   "kind": "payment",
+   "gross": 230661,
+   "fee": 0,
+   "gst": 0,
+   "net": 230661
+  },
+  {
+   "id": "pay_Yux4dM2cHvdE8N",
+   "settlement_id": "setl_3HjSlhbaWUaDpq",
+   "payment_id": "pay_Yux4dM2cHvdE8N",
+   "kind": "payment",
+   "gross": 288859,
+   "fee": 0,
+   "gst": 0,
+   "net": 288859
+  },
+  {
+   "id": "pay_0kDuriBEGQ2HHl",
+   "settlement_id": "setl_3HjSlhbaWUaDpq",
+   "payment_id": "pay_0kDuriBEGQ2HHl",
+   "kind": "payment",
+   "gross": 288859,
+   "fee": 0,
+   "gst": 0,
+   "net": 288859
+  },
+  {
+   "id": "pay_ANMDaShY6o16Au",
+   "settlement_id": "setl_4iJTxQA5UQcXQ3",
+   "payment_id": "pay_ANMDaShY6o16Au",
+   "kind": "payment",
+   "gross": 24133,
+   "fee": 483,
+   "gst": 87,
+   "net": 23563
+  },
+  {
+   "id": "pay_oNZdXzmgUAcocr",
+   "settlement_id": "setl_4iJTxQA5UQcXQ3",
+   "payment_id": "pay_oNZdXzmgUAcocr",
+   "kind": "payment",
+   "gross": 134042,
+   "fee": 2413,
+   "gst": 434,
+   "net": 131195
+  },
+  {
+   "id": "pay_bKUe3fQW8rFgR7",
+   "settlement_id": "setl_mOlJVjIATximiZ",
+   "payment_id": "pay_bKUe3fQW8rFgR7",
+   "kind": "payment",
+   "gross": 43414,
+   "fee": 868,
+   "gst": 156,
+   "net": 42390
+  },
+  {
+   "id": "pay_rOiMhv97nzRHZL",
+   "settlement_id": "setl_mOlJVjIATximiZ",
+   "payment_id": "pay_rOiMhv97nzRHZL",
+   "kind": "payment",
+   "gross": 25954,
+   "fee": 1500,
+   "gst": 270,
+   "net": 24184
+  },
+  {
+   "id": "pay_nLlZy2N8kpLoIp",
+   "settlement_id": "setl_mOlJVjIATximiZ",
+   "payment_id": "pay_nLlZy2N8kpLoIp",
+   "kind": "payment",
+   "gross": 24402,
+   "fee": 0,
+   "gst": 0,
+   "net": 24402
+  },
+  {
+   "id": "pay_amxZrO0zRbPRHa",
+   "settlement_id": "setl_mOlJVjIATximiZ",
+   "payment_id": "pay_amxZrO0zRbPRHa",
+   "kind": "payment",
+   "gross": 2200599,
+   "fee": 0,
+   "gst": 0,
+   "net": 2200599
+  },
+  {
+   "id": "rfnd_dl3kz0XDMuTY4Z",
+   "settlement_id": "setl_mOlJVjIATximiZ",
+   "payment_id": "pay_amxZrO0zRbPRHa",
+   "kind": "refund",
+   "gross": -1078922,
+   "fee": 0,
+   "gst": 0,
+   "net": -1078922
+  },
+  {
+   "id": "pay_YfJVuueFiOb6Ol",
+   "settlement_id": "setl_TgHrR1OJj1euga",
+   "payment_id": "pay_YfJVuueFiOb6Ol",
+   "kind": "payment",
+   "gross": 112029,
+   "fee": 0,
+   "gst": 0,
+   "net": 112029
+  },
+  {
+   "id": "rfnd_M0qIh3LfYWN6Ok",
+   "settlement_id": "setl_TgHrR1OJj1euga",
+   "payment_id": "pay_YfJVuueFiOb6Ol",
+   "kind": "refund",
+   "gross": -50823,
+   "fee": 0,
+   "gst": 0,
+   "net": -50823
+  }
+ ],
+ "bank": [
+  {
+   "id": "bnk_hajIZQwr4c7WkZ",
+   "amount": 286522,
+   "narration": "NEFT CR ma8nfue6knvl80t7 RAZORPAY SOFTWARE SETTLEMENT",
+   "posted_on": "2026-08-04"
+  },
+  {
+   "id": "bnk_mgxWRSFEszrK5P",
+   "amount": 35897,
+   "narration": "NEFT CR 00vs2rbykehg0go3 RAZORPAY SOFTWARE SETTLEMENT",
+   "posted_on": "2026-08-06"
+  },
+  {
+   "id": "bnk_KFZzyiYZh5xT9w",
+   "amount": 22921,
+   "narration": "NEFT CR:cwjh93pxfz1pyld4/RAZORPAY SOFTWARE/SETTLEMENT",
+   "posted_on": "2026-08-07"
+  },
+  {
+   "id": "bnk_oeBNZf1mJ9CvKf",
+   "amount": 265790,
+   "narration": "NEFT CR:cjp59b3it2pz1ki6/RAZORPAY SOFTWARE/SETTLEMENT",
+   "posted_on": "2026-08-08"
+  },
+  {
+   "id": "bnk_yhsgtpvh7fu3IE",
+   "amount": 380175,
+   "narration": "NEFT CR jfq0sylnrk9vms79 RAZORPAY SOFTWARE SETTLEMENT",
+   "posted_on": "2026-08-10"
+  },
+  {
+   "id": "bnk_9q2qDeQOT2ifKH",
+   "amount": 882611,
+   "narration": "NEFT-ddfys7uphoy2x985-RAZORPAY SOFTWARE-SETTLEMENT",
+   "posted_on": "2026-08-11"
+  },
+  {
+   "id": "bnk_mVpdsVVyTnomTJ",
+   "amount": 1063710,
+   "narration": "NEFT CR 3abh6bol4jvi10i2 RAZORPAY SOFTWARE SETTLEMENT",
+   "posted_on": "2026-08-12"
+  },
+  {
+   "id": "bnk_zJNqy664DorzBi",
+   "amount": 31132,
+   "narration": "NEFT-dix5utrm5ptq1fh9-RAZORPAY SOFTWARE-SETTLEMENT",
+   "posted_on": "2026-08-13"
+  },
+  {
+   "id": "bnk_df0IbSCAIBsarC",
+   "amount": 111944,
+   "narration": "NEFT CR v9bh0k9dnbuidq85 RAZORPAY SOFTWARE SETTLEMENT",
+   "posted_on": "2026-08-18"
+  },
+  {
+   "id": "bnk_2ih5iKQTywUQ0C",
+   "amount": 190848,
+   "narration": "NEFT CR:3m0s2th18fuwyhx4/RAZORPAY SOFTWARE/SETTLEMENT",
+   "posted_on": "2026-08-19"
+  },
+  {
+   "id": "bnk_Kt0490y63u7Fl3",
+   "amount": 215536,
+   "narration": "NEFT CR:lx46aodqtku3vhj7/RAZORPAY SOFTWARE/SETTLEMENT",
+   "posted_on": "2026-08-20"
+  },
+  {
+   "id": "bnk_MyVycSuTYUBKjw",
+   "amount": 577718,
+   "narration": "NEFT CR eibl1wlsrr6qrze4 RAZORPAY SOFTWARE SETTLEMENT",
+   "posted_on": "2026-08-24"
+  },
+  {
+   "id": "bnk_SzFXOeCLp7yLbG",
+   "amount": 154808,
+   "narration": "NEFT CR:nkvs3bvssdhzqf25/RAZORPAY SOFTWARE/SETTLEMENT",
+   "posted_on": "2026-08-28"
+  },
+  {
+   "id": "bnk_xgMicH1TsDtffi",
+   "amount": 1212653,
+   "narration": "NEFT CR wyhiragi5dgaw1l5 RAZORPAY SOFTWARE SETTLEMENT",
+   "posted_on": "2026-08-29"
+  }
+ ],
+ "as_of": "2026-08-31",
+ "rates": {
+  "bps": {
+   "upi": 0,
+   "card": 200,
+   "wallet": 180
+  },
+  "flat": {
+   "netbanking": 1500
+  }
+ }
+}

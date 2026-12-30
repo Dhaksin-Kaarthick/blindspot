@@ -10,7 +10,7 @@ from pathlib import Path
 from .catalogue import CATALOGUE, MONTH_ONLY, gaps
 from .connectors.base import AgentRun
 from .month import _RECORDS, Month
-from .signoff import TITLES, OpenItem, decide, open_items
+from .signoff import TITLES, OpenItem, decide, open_items, trace
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "months" / "friend_sample.json"
 MAX_BYTES = 2_000_000
@@ -99,7 +99,12 @@ def _public(item: OpenItem) -> dict:
 def check_upload(raw: str | bytes) -> dict:
     month = read_upload(raw)
     items, missing = _items(month), gaps(month)
-    return {"payments": len(month.payments), "items": [_public(i) for i in items], "gaps": missing,
+    traced, wrong = trace(month)
+    ids = {p.id for p in month.payments}
+    matched, problem = len(ids & traced - wrong), len(ids & wrong)
+    return {"agent": None, "map": [], "month": month.as_of.strftime("%B %Y"),  # the same names as a saved result
+            "payments": len(month.payments), "items": [_public(i) for i in items], "gaps": missing,
+            "dots": {"matched": matched, "problem": problem, "waiting": len(month.payments) - matched - problem},
             "types": len(CATALOGUE) + len(MONTH_ONLY),
             "decision": decide(gate_passed=True, clean_halted=False, items=items, gaps=missing)}
 
@@ -134,6 +139,8 @@ def score_upload(raw: str | bytes, mistakes: list[tuple[str, str]]) -> dict:
     mistakes = [(record.strip(" \t\r\n\",'"), note.strip()) for record, note in mistakes]
     if not mistakes:
         raise BadUpload("Add at least one mistake.")
+    if len(mistakes) > MAX_MISTAKES:
+        raise BadUpload(f"List {MAX_MISTAKES} mistakes or fewer.")
     # The sample is included so that the id of a deleted record is still known.
     exact, loose = _links([month, Month.load(SAMPLE)])
     for record, _ in mistakes:
@@ -153,3 +160,13 @@ def score_upload(raw: str | bytes, mistakes: list[tuple[str, str]]) -> dict:
             "mistakes": [{"id": record, "note": note, "item": _public(pairs[n]) if n in pairs else None}
                          for n, (record, note) in enumerate(mistakes)],
             "others": [_public(i) for i in left if i.record_id not in explained]}
+
+
+def answer(text: str, mistakes: str | None = None) -> str:
+    """The same two answers as the server, for the hosted page, which runs this file in the visitor's browser."""
+    try:
+        if mistakes is None:
+            return json.dumps(check_upload(text))
+        return json.dumps(score_upload(text, [(m["id"], m["note"]) for m in json.loads(mistakes)]))
+    except BadUpload as error:
+        return json.dumps({"detail": str(error)})

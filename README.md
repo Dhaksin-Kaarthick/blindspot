@@ -18,9 +18,9 @@ python -m venv .venv
 .venv/Scripts/python -m blindspot.cli serve
 ```
 
-Open http://127.0.0.1:8321. It starts with saved results for three real agents, so you need no API key and no downloads. `site/index.html` is the same page as one file.
+Open http://127.0.0.1:8321. It starts with saved results for three real agents, so you need no API key and no downloads. `blindspot export` writes the hosted copy to `site/`.
 
-**Try to fool it.** Choose "Try to fool it" at the top of that page, or open http://127.0.0.1:8321/try. Download a made-up month, hide mistakes in it, upload it and see what our checks find. Then enter your list to get a score. Files are checked on your computer and never saved. This needs the running server, so it isn't in `site/index.html`.
+**Try to fool it.** On the [results page](https://dhaksin-kaarthick.github.io/blindspot/#yours) or your own copy, download a made-up month, hide mistakes in it and drop the file back on the page. The whole page changes to show what our checks find in it. Then enter your list to get a score. The file is checked on your computer and never sent anywhere: the hosted page has no server, so it runs the same Python code inside your browser with [Pyodide](https://pyodide.org). The first check there downloads about 6 MB. Agents can't be run on an uploaded file.
 
 ## What we found
 
