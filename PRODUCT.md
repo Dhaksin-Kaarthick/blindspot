@@ -20,7 +20,7 @@ It hides known errors in a copy of the real month, runs someone else's agent wit
 
 ## Capabilities and Constraints
 
-- Agents are tested on 10 error types. The month itself is checked for 15.
+- Agents are tested on 10 error types. The month itself is checked for 16.
 - Fixed rules decide. No AI is used in any result.
 - Visitors can hide mistakes in a sample month, upload it and score the checks. Agents can't run on an uploaded file.
 - All data is synthetic. The three tested agents are open-source projects shown without names; never name them.

@@ -218,6 +218,15 @@ def _order_unpaid(v: View) -> Iterator[Hit]:
             f"The {rupees(o.amount)} order is marked paid, but {why}"
 
 
+def _order_not_marked(v: View) -> Iterator[Hit]:
+    for o in v.month.orders:
+        taken = [p for p in v.payments_of[o.id] if p.status == "captured"]
+        kept = sum(p.amount - v.given_back(p.id) for p in taken)
+        if o.status not in PAID and taken and kept >= o.amount:  # less than that may be an order paid in parts
+            yield taken[-1].id, _around_order(v, o.id), kept, \
+                f"The customer paid {rupees(kept)} in full, but the order is marked {o.status}, so they may be asked to pay again"
+
+
 def _around_order(v: View, order_id: str) -> frozenset[str]:
     return frozenset({order_id}).union(*(v.around_payment(p.id) for p in v.payments_of[order_id]))
 
@@ -413,6 +422,7 @@ MONTH_ONLY: dict[str, MonthCheck] = {key: MonthCheck(key, title, _checker(key, h
     ("order_overpaid", "Customer charged too much", _order_overpaid),
     ("order_underpaid", "Order not paid in full", _order_underpaid),
     ("order_unpaid", "Order marked paid without payment", _order_unpaid),
+    ("order_not_marked", "Paid order not marked paid", _order_not_marked),
     ("settled_more", "Settled for more than paid", _settled_more),
     ("bank_unmatched", "Bank credit with no settlement", _bank_unmatched),
 )}

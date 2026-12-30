@@ -18,7 +18,7 @@ def test_real_errors_the_agent_missed_block_signing(tmp_path):
     assert r["decision"] == "DON'T SIGN"
     assert len(r["items"]) == 3 and all(i["agent_missed"] for i in r["items"])
     assert json.loads((tmp_path / "dummy_silent.json").read_text(encoding="utf-8")) == r
-    assert r["limits"] == "This covers 15 error types only. The agent was tested on 10 of them."
+    assert r["limits"] == "This covers 16 error types only. The agent was tested on 10 of them."
     assert (r["payments"], r["planted"]) == (214, 30)
 
 

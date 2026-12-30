@@ -11,6 +11,6 @@
 | 3:20 | Resolve an item with a blank reason, then a real one | "No reason, no sign-off." |
 | 3:50 | "Where AI is used" table | "AI drafts connections. It never touches the money or the decision." |
 | 4:20 | WHAT_BROKE.md | "We planned to estimate how many errors remain. It said 100 when the answer was 10, so we removed it." |
-| 4:45 | "Don't sign" | "It covers fifteen error types. It doesn't promise clean books. It tells you where not to trust the machine." |
+| 4:45 | "Don't sign" | "It covers sixteen error types. It doesn't promise clean books. It tells you where not to trust the machine." |
 
 Don't show agent names, `agents.local.json`, or the `agents` and `private` folders on screen.

@@ -56,12 +56,12 @@ The totals depend on which error types we chose. The useful result is *which* ty
 2. Check our connection to the agent. If it fails any of four rules, the answer is "Can't say" and the agent is not blamed.
 3. Hide 3 of each of 10 error types in copies of the month. No two share a settlement.
 4. Run the agent on each copy. An error is caught if the agent raises anything new about that record, for any reason.
-5. Run our own 15 checks on the real month: those 10 types, plus 5 we look for but never hide.
+5. Run our own 16 checks on the real month: those 10 types, plus 6 we look for but never hide.
 6. List our findings and everything the agent raised. Any open problem means "Don't sign" until a person writes down why it is settled. If something couldn't be checked, the best answer is "Sign, with limits".
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-**If our checks find these errors, why test the agent?** The checks cover 15 known types. The agent does the wider matching, and you will rely on it again next month. The test shows why an error got through, and that it will get through again.
+**If our checks find these errors, why test the agent?** The checks cover 16 known types. The agent does the wider matching, and you will rely on it again next month. The test shows why an error got through, and that it will get through again.
 
 ## Where AI is used, and where it isn't
 
@@ -75,10 +75,10 @@ The AI parts have tests with stand-in replies. They have **not yet been run agai
 
 ## How far to trust it
 
-- **It covers 15 error types, and tests the agent on 10 of them.** "Sign" means none of the 15 was found. It does not mean the books are clean.
+- **It covers 16 error types, and tests the agent on 10 of them.** "Sign" means none of the 16 was found. It does not mean the books are clean.
 - **It does not estimate how many errors are left.** We tried. It said 100 when the answer was 10.
-- **Our checks scored 1,200 of 1,200 with no false alarms** on 40 months kept aside (seeds 2001 to 2040, run once). An earlier version scored the same on seeds 1001 to 1040, and a reviewer still found honest months it got wrong. So this score is weaker than it sounds: we wrote both the errors and the checks. Seeds 3001 to 3040, run once after we added five checks, gave the same score for the first ten types.
-- **An outside test found five gaps, now closed.** An AI assistant hid errors in a small month. We found 5 of 5 the first time. Then it read our code and picked five we did not look for: we found 0 of 5 and still said "Sign, with limits". We added a check for each, so finding them now proves little. A person who has not seen the code has not tried yet. See [docs/OUTSIDER_TEST.md](docs/OUTSIDER_TEST.md).
+- **Our checks scored 1,200 of 1,200 with no false alarms** on 40 months kept aside (seeds 2001 to 2040, run once). An earlier version scored the same on seeds 1001 to 1040, and a reviewer still found honest months it got wrong. So this score is weaker than it sounds: we wrote both the errors and the checks. Seeds 3001 to 3040, run once after we added five checks, gave the same score for the first ten types. So did seeds 4001 to 4040, after the sixteenth check.
+- **An outside test found five gaps, now closed.** An AI assistant hid errors in a small month. We found 5 of 5 the first time. Then it read our code and picked five we did not look for: we found 0 of 5 and still said "Sign, with limits". We added a check for each, so finding them now proves little. Then the author of this project hid two mistakes through the upload page, and we found 1 of 2. We added a check for the missed one, a paid order marked "not-paid". A person from outside the project has not tried yet. See [docs/OUTSIDER_TEST.md](docs/OUTSIDER_TEST.md).
 - **Still not covered:** bank credits that match no settlement when the bank text does not say Razorpay, or in the first days of the month (we list those as not checked), and any error type not on our list.
 - **Three agents, all student projects, on made-up data.** We had read some of their code during an earlier trial.
 - **Agents run in a separate process without your API keys. That is not a full security sandbox.** Read an agent's code before you run it.

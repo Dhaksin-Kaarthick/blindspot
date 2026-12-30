@@ -4,7 +4,7 @@
  month.json ──► clean run ──► gate ──► hide errors ──► blind runs ──► map
      │         (agent alone)   │        (in copies)                    │
      │                         └─ fails: CAN'T SAY                     ▼
-     └──────────────► our 15 checks on the real month ──► open items ──► decision
+     └──────────────► our 16 checks on the real month ──► open items ──► decision
 ```
 
 | Part | Job |

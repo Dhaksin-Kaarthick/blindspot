@@ -40,7 +40,7 @@ def score(text, *mistakes):
 
 def test_the_sample_reads_and_has_no_errors_in_it():
     r = check_upload(TEXT)
-    assert r["items"] == [] and r["payments"] == 30 and r["decision"] == "SIGN" and r["types"] == 15
+    assert r["items"] == [] and r["payments"] == 30 and r["decision"] == "SIGN" and r["types"] == 16
     assert read_upload(TEXT) == Month.load(SAMPLE)
 
 
@@ -90,6 +90,12 @@ def test_deleting_or_copying_whole_blocks_is_allowed():
         d["lines"].pop(0)
         d["bank"].append(d["bank"][1])
     assert {i["type"] for i in check_upload(edited(change))["items"]} == {"never_settled", "bank_twice"}
+
+
+def test_the_first_mistake_a_person_got_past_us_is_now_found():
+    text = edited(lambda d: row(d, "orders", "order_RnufJZ4W8qM58v").update(status="not-paid"))
+    r = score(text, "order_RnufJZ4W8qM58v")
+    assert r["found"] == 1 and r["mistakes"][0]["item"]["type"] == "order_not_marked" and r["others"] == []
 
 
 def test_findings_do_not_mention_an_agent():

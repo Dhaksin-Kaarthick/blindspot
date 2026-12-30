@@ -38,6 +38,10 @@ def order_unpaid():
     return replace(m, settlements=m.settlements[1:], lines=m.lines[1:], bank=m.bank[1:])
 
 
+def order_not_marked():
+    return edit(small_month(), "orders", 0, status="not-paid")
+
+
 def settled_more():
     m = small_month()
     return retie(replace(m, lines=(payment_line("pay_1", "setl_1", 109_000, "card", DEFAULT_RATES), m.lines[1])))
@@ -57,6 +61,7 @@ def bank_unmatched():
 
 
 CASES = [(order_overpaid, "pay_3", 100_000), (order_underpaid, "pay_1", 30_000), (order_unpaid, "pay_1", 100_000),
+         (order_not_marked, "pay_1", 100_000),
          (settled_more, "pay_1", 9_000), (bank_unmatched, "bnk_9", 48_650)]
 
 
@@ -123,6 +128,17 @@ def test_an_order_that_was_never_marked_paid_is_fine():
         assert run_checks(edit(order_unpaid(), "orders", 0, status=status)) == []
 
 
+def test_an_unmarked_order_is_fine_while_it_is_only_part_paid():
+    assert run_checks(edit(small_month(), "orders", 0, amount=130_000, status="attempted")) == []
+
+
+def test_an_unmarked_order_is_fine_once_the_money_was_given_back():
+    m = second_payment(small_month(), refunded=100_000)
+    m = replace(m, orders=m.orders + (Order("order_9", 100_000, "failed", AUG(3)),),
+                payments=tuple(replace(p, order_id="order_9") if p.id == "pay_3" else p for p in m.payments))
+    assert run_checks(m) == []
+
+
 def test_an_order_from_the_last_days_may_be_paid_next_month():
     m = small_month()
     assert run_checks(replace(m, orders=m.orders + (Order("order_9", 5_000, "paid", AUG(30)),))) == []
@@ -179,5 +195,5 @@ def test_no_false_alarms_on_full_months_with_the_honest_cases_added(seed, batchi
 
 def test_the_result_says_how_many_types_are_checked_and_how_many_the_agent_is_tested_on(tmp_path):
     r = run_session("dummy_silent", small_month(), 9, tmp_path)
-    assert r["limits"] == "This covers 15 error types only. The agent was tested on 10 of them."
+    assert r["limits"] == "This covers 16 error types only. The agent was tested on 10 of them."
     json.dumps(r)
