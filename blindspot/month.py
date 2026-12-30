@@ -133,8 +133,10 @@ class Month:
 
     @classmethod
     def load(cls, path: Path | str) -> Month:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        return cls.from_data(json.loads(Path(path).read_text(encoding="utf-8")))
 
+    @classmethod
+    def from_data(cls, data: dict) -> Month:
         def build(kind, row):
             dates = {f.name for f in fields(kind) if f.name.endswith("_on")}
             return kind(**{k: date.fromisoformat(v) if k in dates else v for k, v in row.items()})

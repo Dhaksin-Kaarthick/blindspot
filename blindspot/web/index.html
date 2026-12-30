@@ -35,6 +35,7 @@ section { padding-top: 3.75rem; }
 #top { display: flex; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; align-items: center; }
 #top p { margin: 0; line-height: 1.35; }
 #top strong { font: 600 1.35rem/1.2 var(--display); display: block; }
+#top a { color: #fff; }
 #agents { display: flex; flex-wrap: wrap; gap: .4rem; }
 #agents button { background: none; border: 1px solid rgba(255,255,255,.7); color: #fff; padding: .35rem 1rem; border-radius: 3px; cursor: pointer; min-height: 44px; }
 #agents button:hover { background: rgba(255,255,255,.14); }
@@ -167,18 +168,19 @@ footer p { margin: 0; border-top: 5px solid var(--ink); padding-top: 1.25rem; }
 <body>
 <header id="cover">
   <div class="wrap">
-    <div id="top"><p><strong>BlindSpot</strong>Tests your reconciliation agent before you sign the month</p><nav id="agents" aria-label="Agent under test"></nav></div>
+    <div id="top"><p><strong>BlindSpot</strong>Tests your reconciliation agent before you sign the month</p><a id="try" href="/try">Hide your own mistakes</a><nav id="agents" aria-label="Agent under test"></nav></div>
     <h1 id="decision" aria-live="polite">Loading</h1>
     <p id="sum"></p>
   </div>
 </header>
 <main class="wrap" id="main"></main>
-<footer class="wrap"><p>All records here are made up. Agents are shown without their real names. This covers these 10 error types only. A good result does not mean the books are clean.</p></footer>
+<footer class="wrap"><p>All records here are made up. Agents are shown without their real names. This covers 15 error types only. The agent was tested on 10 of them. A good result does not mean the books are clean.</p></footer>
 
 <script id="data" type="application/json">null</script>
 <script>
 "use strict";
 const saved = JSON.parse(document.getElementById("data").textContent);
+document.getElementById("try").hidden = Boolean(saved);  // a saved copy has no server to check files
 let results = [], chosen = 0, open = null;  // open: "agent|type" of the evidence on show
 
 const WORDS = { seen: "Sees it", partly: "Sees some", blind: "Blind", halts: "Stops working", not_testable: "Can't be tested", not_planted: "No room to test" };
@@ -319,7 +321,7 @@ function draw(fresh = false) {  // fresh: play the strike-through once, on load 
   if (r.gaps.length) parts.push(section("What we couldn't check", null, el("ul", { class: "rules" }, ...r.gaps.map(g => el("li", { text: g })))));
   parts.push(section("How the test works", null, el("ol", { id: "steps" }, ...[
     "Copy the month and hide errors in the copy.", "Run the agent on the copy without telling it.",
-    "See which errors it catches and which it can't.", "Check the real month for all 10 types, then decide."].map(text => el("li", { text: curly(text) })))));
+    "See which errors it catches and which it can't.", "Check the real month for all 15 types, then decide."].map(text => el("li", { text: curly(text) })))));
   const passed = r.gate.rules.filter(g => g.passed).length;
   parts.push(section("Is this fair to the agent?", "We test our own connection first. If it fails a rule, we show no result for the agent.",
     el("details", { class: "more", ...(r.gate.passed ? {} : { open: "" }) }, el("summary", { text: `${passed} of ${r.gate.rules.length} rules passed` }),

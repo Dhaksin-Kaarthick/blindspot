@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlindSpot: hide your own mistakes</title>
+<link rel="icon" href="data:,">
+<style>/*base*/
+#top a { color: #fff; }
+#cover { padding-bottom: 3rem; }
+h1 { font-size: clamp(3rem, 10vw, 6.5rem); }
+.how { padding-left: 1.3rem; max-width: 42rem; }
+.how li { padding: .25rem 0; }
+a.act { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
+form { margin-top: 0; }
+input[type="file"] { padding: .5rem; }
+fieldset { border: 0; border-top: 1px solid var(--rule); margin: 0; padding: .9rem 0; min-width: 0; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+legend { float: left; width: 100%; font-weight: 600; padding: 0; }
+.score { font: 600 3.6rem/1 var(--display); margin: 0 0 .8rem; }
+.verdict { font-weight: 600; }
+.verdict.no { color: var(--khata); }
+.rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+.rows li { display: grid; grid-template-columns: 9rem 1fr auto; gap: .2rem 1.75rem; padding: 1.1rem 0; border-top: 1px solid var(--rule); align-items: start; }
+@media (max-width: 40rem) { .rows li { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header id="cover">
+  <div class="wrap">
+    <div id="top"><p><strong>BlindSpot</strong>Tests your reconciliation agent before you sign the month</p><a href="/">See the agent results</a></div>
+    <h1 id="decision" tabindex="-1">Can you fool it?</h1>
+    <p id="sum" aria-live="polite">Hide mistakes in a made-up month of payments, and see which ones our checks find.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section id="how">
+    <h2>1. Hide your mistakes</h2>
+    <ol class="how">
+      <li>Download the sample and open it in Notepad or any text editor.</li>
+      <li>Hide about 5 mistakes that could cost a real shop money. Change an amount, a fee or a status, or delete or copy a whole <code>{ … }</code> block.</li>
+      <li>Write down the id of each record you change. Keep that list to yourself until step 3.</li>
+      <li>Save the file.</li>
+    </ol>
+    <p class="lead">Amounts are in paise, so 100000 means ₹1,000.00. Type numbers without quotes or commas.</p>
+    <a class="act" href="/api/sample" download="records.json">Download the sample</a>
+  </section>
+  <section>
+    <h2>2. Upload your file</h2>
+    <p class="lead">Your file is checked on this computer and is not saved.</p>
+    <form id="upload"><label>Your edited file<input type="file" id="file" accept=".json,.txt,application/json"></label>
+      <button class="act main">Check my file</button><p class="error" role="alert"></p></form>
+  </section>
+  <div id="after"></div>
+</main>
+<footer class="wrap"><p>All records here are made up. These are BlindSpot’s own checks, with no agent involved. They cover 15 error types only, so a good result does not mean the file is clean.</p></footer>
+<script>
+"use strict";
+// Every value from a file goes through textContent, never through markup.
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "text") node.textContent = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value);
+  }
+  node.append(...kids.filter(k => k !== null));
+  return node;
+}
+const byId = id => document.getElementById(id);
+const money = paise => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(paise / 100);
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const section = (title, lead, ...kids) => el("section", {}, el("h2", { text: title, tabindex: "-1" }), lead ? el("p", { class: "lead", text: lead }) : null, ...kids);
+let text = null, turn = 0;  // turn: an answer for a file that has since been replaced is dropped
+
+async function ask(url, options) {
+  let answer;
+  try { answer = await fetch(url, { method: "POST", ...options }); }
+  catch { throw new Error("The BlindSpot server is not answering. Start it again, then retry."); }
+  const body = await answer.json().catch(() => ({}));
+  if (!answer.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Try again.");
+  return body;
+}
+
+function reset() {
+  turn++; text = null; byId("how").hidden = false;
+  byId("after").replaceChildren();
+  delete byId("cover").dataset.decision;
+  byId("decision").textContent = "Can you fool it?";
+  byId("sum").textContent = "Hide mistakes in a made-up month of payments, and see which ones our checks find.";
+}
+byId("file").addEventListener("change", () => { reset(); byId("upload").querySelector(".error").textContent = ""; });
+
+byId("upload").addEventListener("submit", async event => {
+  event.preventDefault();
+  const error = byId("upload").querySelector(".error"), file = byId("file").files[0];
+  error.textContent = "";
+  reset();
+  if (!file) { error.textContent = "Choose your file first."; return; }
+  const mine = turn;
+  try {
+    let bytes;
+    try { bytes = new Uint8Array(await file.arrayBuffer()); }
+    catch { throw new Error("The file changed after you chose it. Choose it again."); }
+    const wide = bytes[0] === 0xff && bytes[1] === 0xfe;  // Notepad's "UTF-16 LE"
+    const read = new TextDecoder(wide ? "utf-16le" : "utf-8").decode(bytes);
+    const r = await ask("/api/check", { body: read });
+    if (mine !== turn) return;
+    text = read;
+    showCheck(r);
+  } catch (problem) { if (mine === turn) error.textContent = problem.message; }
+});
+
+function finding(item, ...more) {
+  return el("li", {}, el("span", { class: "amount", text: money(item.amount) }),
+    el("div", {}, el("div", { class: "message", text: item.message }), el("div", { class: "note", text: `${item.title}, ${item.record_id}` })), ...more);
+}
+
+function showCheck(r) {
+  byId("how").hidden = true;  // so the findings are not far below the decision
+  byId("cover").dataset.decision = r.decision;
+  byId("decision").textContent = (r.decision.charAt(0) + r.decision.slice(1).toLowerCase()).replace("'", "\u2019");
+  byId("sum").textContent = r.items.length
+    ? `We found ${plural(r.items.length, "problem")} in ${plural(r.payments, "payment")}. Now enter your list to see what we missed.`
+    : `We found none of the ${r.types} error types we look for. If you hid something, we missed it. Enter your list below.`;
+  byId("after").replaceChildren(...[
+    r.items.length ? section("What we found", null, el("ul", { class: "rows" }, ...r.items.map(i => finding(i)))) : null,
+    r.gaps.length ? section("What we couldn\u2019t check", null, el("ul", { class: "rules" }, ...r.gaps.map(g => el("li", { text: g })))) : null,
+    listForm(), el("div", { id: "score" })].filter(Boolean));
+  byId("decision").focus();
+}
+
+function listForm() {
+  const rows = el("div", { style: "flex-basis:100%" }), error = el("p", { class: "error", role: "alert" });
+  const number = () => [...rows.children].forEach((row, n) => { row.querySelector("legend").textContent = `Mistake ${n + 1}`; });
+  const add = () => {
+    const row = el("fieldset", {}, el("legend"),
+      el("label", { text: "Id of the record you changed" }, el("input", { name: "id", autocomplete: "off", spellcheck: "false", placeholder: "pay_, order_, bnk_ \u2026" })),
+      el("label", { text: "What you changed" }, el("input", { name: "note", autocomplete: "off" })),
+      el("button", { class: "act", type: "button", text: "Remove", onclick: () => { const next = row.nextElementSibling || row.previousElementSibling; row.remove(); number(); (next ? next.querySelector("input") : more).focus(); } }));
+    rows.append(row); number();
+    return row;
+  };
+  const more = el("button", { class: "act", type: "button", text: "Add another", onclick: () => add().querySelector("input").focus() });
+  for (let n = 0; n < 5; n++) add();
+  const form = el("form", { onsubmit: async event => {
+    event.preventDefault();
+    error.textContent = "";
+    const mistakes = [...rows.children].map(row => ({ id: row.querySelector("[name=id]").value.trim(), note: row.querySelector("[name=note]").value.trim() })).filter(m => m.id || m.note);
+    const mine = turn;
+    try {
+      const r = await ask("/api/score", { headers: { "content-type": "application/json" }, body: JSON.stringify({ text, mistakes }) });
+      if (mine === turn) showScore(r);
+    } catch (problem) { error.textContent = problem.message; }
+  } }, rows, more, el("button", { class: "act main", text: "Score it" }), error);
+  return section("3. Enter your list", "One row for each mistake you hid. Leave spare rows empty.", form);
+}
+
+function showScore(r) {
+  const total = el("p", { class: "score", "aria-live": "polite" }), found = r.mistakes.map(m => Boolean(m.item));
+  const count = () => { total.textContent = `${found.filter(Boolean).length} of ${r.hidden} found`; };
+  const rows = r.mistakes.map((m, n) => {
+    const verdict = el("span"), button = el("button", { class: "act", type: "button", onclick: () => { found[n] = !found[n]; show(); count(); } });
+    const show = () => {
+      verdict.textContent = found[n] ? "Found" : "Missed"; verdict.className = found[n] ? "verdict" : "verdict no";
+      button.textContent = found[n] ? "Count as missed" : "Count as found"; button.setAttribute("aria-label", `${button.textContent}: ${m.id}`);
+    };
+    show();
+    return el("li", {}, verdict, el("div", {}, el("div", { class: "message", text: m.note || m.id }), m.note ? el("div", { class: "note", text: m.id }) : null,
+      el("div", { text: m.item ? `We said: ${m.item.message}` : "We said nothing that matches this record." })), button);
+  });
+  count();
+  const box = section("Your score", "We match by record, not by reason. If we flagged the right record for the wrong reason, change it here.", total, el("ul", { class: "rows" }, ...rows));
+  const others = r.others.length ? section("Also raised, but not on your list", "Either a side effect of one of your changes, something you forgot, or a false alarm.", el("ul", { class: "rows" }, ...r.others.map(i => finding(i)))) : null;
+  byId("score").replaceChildren(...[box, others].filter(Boolean));
+  box.querySelector("h2").focus();
+  box.scrollIntoView({ block: "start" });
+}
+</script>
+</body>
+</html>

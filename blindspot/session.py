@@ -7,7 +7,7 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from .catalogue import gaps
+from .catalogue import CATALOGUE, MONTH_ONLY, gaps
 from .connectors import CONNECTORS
 from .connectors.base import AgentRun
 from .gate import GateRule, check_gate
@@ -16,7 +16,8 @@ from .runner import run_agent
 from .scorer import ConnectionFault, blind_spot_map, check_understood
 from .signoff import TITLES, OpenItem, decide, match_rates, open_items
 
-LIMITS = "This covers these 10 error types only."
+LIMITS = (f"This covers {len(CATALOGUE) + len(MONTH_ONLY)} error types only. "
+          f"The agent was tested on {len(CATALOGUE)} of them.")
 
 
 class NothingToTest(ValueError):
