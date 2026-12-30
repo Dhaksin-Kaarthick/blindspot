@@ -5,7 +5,7 @@ import hashlib
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from .catalogue import CATALOGUE, Finding, payments_touched, run_checks
+from .catalogue import CATALOGUE, MONTH_ONLY, Finding, payments_touched, run_checks
 from .connectors.base import AgentRun, Flag
 from .month import Month
 from .scorer import TypeRow
@@ -102,4 +102,4 @@ def match_rates(month: Month, clean: AgentRun) -> tuple[float, float]:
     return len(claimed) / total, len((claimed & traced) - wrong) / total
 
 
-TITLES = {key: kind.title for key, kind in CATALOGUE.items()} | {"agent_flag": "Reported by the agent"}
+TITLES = {key: kind.title for key, kind in (CATALOGUE | MONTH_ONLY).items()} | {"agent_flag": "Reported by the agent"}

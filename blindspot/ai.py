@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RECORDINGS = HERE.parent / "recordings"
+RECORDINGS = HERE.parent / "private" / "recordings"  # prompts can include another project's README
 MODEL = "claude-opus-5-6"
 
 
@@ -84,7 +84,7 @@ _FILES = re.compile(r"^=== (connector|driver)\.py\s*\n```(?:python)?\n(.*?)^```"
 def draft_connector(readme: str, samples: dict[str, str], client) -> dict[str, str]:
     """Python source for {'connector', 'driver'}. It is returned as text and never run here."""
     show = lambda name: f"--- {name}\n{(HERE / name).read_text(encoding='utf-8')}"
-    ours = "\n\n".join(show(n) for n in ("month.py", "connectors/base.py", "connectors/external.py",
+    ours = "\n\n".join(show(n) for n in ("month.py", "generate.py", "connectors/base.py", "connectors/external.py",
                                          "connectors/dummies.py", "drivers/dummy.py"))
     files = "\n\n".join(f"--- {name}\n{body}" for name, body in samples.items())
     answer = client.ask(

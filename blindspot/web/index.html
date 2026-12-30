@@ -3,119 +3,185 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="BlindSpot hides errors in a copy of your books to find out what your reconciliation agent can't see.">
 <title>BlindSpot: can you sign this month?</title>
 <link rel="icon" href="data:,">
 <style>
-/* The cover is a bahi-khata: the red cloth account book, bound with white thread. Its colour is the decision. */
+/* A bahi-khata: the red cloth account book of Indian shops, bound with yellow thread, its pages folded into
+   columns. The cloth takes the colour of the decision. A wrong figure is struck through and rewritten beside it. */
 :root {
-  --ink: #1b2447; --quiet: #56607f; --rule: #d5dae8; --page: #fff; --wash: #f0f3fa;
-  --khata: #a11a2e; --green: #0f5c43; --ochre: #855300; --slate: #46506e;
-  --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --ink: #1c2340; --quiet: #59617d; --rule: #d3d8e6; --page: #fff; --fold: #eef1f8;
+  --khata: #a3182d; --green: #0d5a42; --ochre: #7d4e00; --slate: #434c69; --thread: #f4bd3a;
+  --display: Bahnschrift, "DIN Alternate", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
   --body: "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: var(--page); font: 17px/1.55 var(--body); font-variant-numeric: tabular-nums; }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid #2f6bff; outline-offset: 2px; }
-.wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+.wrap { max-width: 66rem; margin: 0 auto; padding: 0 1.5rem; }
+h2 { font: 600 1.85rem/1.15 var(--display); margin: 0 0 .4rem; }
+.lead { color: var(--quiet); margin: 0 0 1.4rem; max-width: 42rem; }
+section { padding-top: 3.75rem; }
 
-#cover { background: var(--cloth, var(--slate)); color: #fff; position: relative; padding: 1.25rem 0 3.25rem; transition: background-color .35s; }
-#cover::after { /* binding thread */
-  content: ""; position: absolute; inset: auto 0 1rem 0; height: 12px;
-  background: repeating-linear-gradient(115deg, transparent 0 13px, rgba(255,255,255,.85) 13px 16px);
-}
+#cover { background: var(--cloth, var(--slate)); color: #fff; position: relative; padding: 1.25rem 0 8.5rem; transition: background-color .4s; }
 #cover[data-decision="DON'T SIGN"] { --cloth: var(--khata); }
 #cover[data-decision="SIGN"] { --cloth: var(--green); }
 #cover[data-decision="SIGN, WITH LIMITS"] { --cloth: var(--ochre); }
-#cover :focus-visible { outline-color: #fff; }
-#top { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; align-items: center; }
-#top strong { font: 600 1.25rem var(--display); }
+#cover :focus-visible { outline-color: var(--thread); }
+/* The binding thread runs down the spine. */
+#cover::before { content: ""; position: absolute; inset: 0 auto 0 max(.45rem, calc(50% - 35.4rem)); width: 9px;
+  background: repeating-linear-gradient(155deg, transparent 0 15px, var(--thread) 15px 18.5px); }
+#top { display: flex; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; align-items: center; }
+#top p { margin: 0; line-height: 1.35; }
+#top strong { font: 600 1.35rem/1.2 var(--display); display: block; }
+#top a { color: #fff; }
 #agents { display: flex; flex-wrap: wrap; gap: .4rem; }
-#agents button { background: none; border: 1px solid rgba(255,255,255,.65); color: #fff; padding: .35rem .9rem; border-radius: 4px; cursor: pointer; min-height: 44px; }
-#agents button[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
-h1 { font: 700 clamp(3.4rem, 13vw, 8rem)/.92 var(--display); margin: 2.25rem 0 1rem; letter-spacing: -.02em; }
-#sum { font-size: 1.3rem; line-height: 1.45; max-width: 38rem; margin: 0 0 .75rem; }
-#meta { margin: 0; max-width: 42rem; }
+#agents button { background: none; border: 1px solid rgba(255,255,255,.7); color: #fff; padding: .35rem 1rem; border-radius: 3px; cursor: pointer; min-height: 44px; }
+#agents button:hover { background: rgba(255,255,255,.14); }
+#agents button[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; font-weight: 600; }
+h1 { font: 700 clamp(4rem, 15vw, 10rem)/.86 var(--display); letter-spacing: 0; margin: 3rem 0 1.4rem -.04em; }
+#sum { font-size: 1.35rem; line-height: 1.45; max-width: 39rem; margin: 0; }
 
-section { padding: 2.5rem 0 0; }
-h2 { font: 600 1.7rem/1.2 var(--display); margin: 0 0 .35rem; }
-.lead { color: var(--quiet); margin: 0 0 1.1rem; max-width: 40rem; }
+/* The page lies on the cloth. */
+#sheet { position: relative; margin-top: -5.5rem; background: var(--page); border: 1px solid var(--rule); border-top: 5px solid var(--ink);
+  display: grid; grid-template-columns: 1.15fr 1fr; }
+#sheet > div { padding: 1.4rem 1.75rem 1.6rem; }
+#sheet > div + div { background: linear-gradient(90deg, var(--fold), transparent 1.6rem); }
+#sheet h3 { font-size: 1rem; font-weight: 600; margin: 0 0 .5rem; }
+.fix { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1.5rem; margin: 0; }
+.fix div { display: flex; flex-direction: column-reverse; }
+.fix dt { color: var(--quiet); font-size: .95rem; }
+.fix dd { margin: 0; font: 600 3.6rem/1 var(--display); }
+.fix .old dd { position: relative; color: var(--quiet); font-weight: 400; }
+.fix .old dd::after { content: ""; position: absolute; left: -.08em; right: -.08em; top: 47%; height: 4px; background: var(--khata); transform: rotate(-5deg); }
+.fix .new dd { color: var(--khata); }
+#sheet[data-same] .old dd::after { display: none; }
+#sheet[data-same] .new dd { color: var(--ink); }
+.tally { display: grid; grid-template-columns: repeat(5, max-content); gap: .6rem 1.15rem; margin: .4rem 0 .9rem; }
+#sheet p { margin: 0; }
 
-.type { border-top: 1px solid var(--rule); }
-.type:last-child { border-bottom: 1px solid var(--rule); }
-.type summary, .type .head { display: grid; grid-template-columns: 1fr 5.2rem 8.5rem; gap: 1rem; align-items: center; padding: .7rem .25rem; cursor: pointer; list-style: none; }
-.type summary::-webkit-details-marker { display: none; }
-.type summary:hover { background: var(--wash); }
-.type .head { cursor: default; }
-.marks { display: flex; gap: .45rem; }
-.mark { width: 1.05rem; height: 1.05rem; border-radius: 50%; border: 2px solid var(--ink); }
+.marks { display: inline-flex; gap: .3rem; }
+.mark { width: .95rem; height: .95rem; border-radius: 50%; border: 2px solid var(--ink); flex: none; }
 .mark.caught { background: var(--ink); }
 .mark.missed { border: 2px dashed var(--khata); }
 .mark.halted { border-radius: 0; background: var(--ochre); border-color: var(--ochre); }
-.word { font-weight: 600; }
-.blind .word { color: var(--khata); }
-.partly .word, .halts .word { color: var(--ochre); }
-.not_testable .word, .not_planted .word { color: var(--quiet); font-weight: 400; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; background: var(--wash); padding: 1rem 1.1rem 1.15rem; margin-bottom: .8rem; }
-.pair h3 { font-size: .95rem; font-weight: 600; margin: 0 0 .2rem; color: var(--quiet); }
-.pair p { margin: 0; overflow-wrap: anywhere; }
 
-#items { list-style: none; margin: 0; padding: 0; }
-#items > li { display: grid; grid-template-columns: 8.5rem 1fr auto; gap: .2rem 1.25rem; padding: .95rem .25rem; border-top: 1px solid var(--rule); align-items: start; }
-#items > li:last-child { border-bottom: 1px solid var(--rule); }
-.amount { font-weight: 600; text-align: right; }
-.message { overflow-wrap: anywhere; }
-.record { color: var(--quiet); font-size: .92rem; overflow-wrap: anywhere; }
-.act { border: 1px solid var(--ink); background: var(--page); border-radius: 4px; padding: .4rem .9rem; cursor: pointer; min-height: 44px; }
-.act:hover { background: var(--wash); }
+#items { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+#items > li { display: grid; grid-template-columns: 9rem 1fr auto; gap: .2rem 1.75rem; padding: 1.1rem 0; border-top: 1px solid var(--rule); align-items: start; }
+.amount { font: 600 1.35rem/1.25 var(--display); }
+.message { font-weight: 600; overflow-wrap: anywhere; }
+.note { color: var(--quiet); font-size: .95rem; overflow-wrap: anywhere; }
+.missed-note { color: var(--khata); font-weight: 600; }
+.act { border: 1px solid var(--ink); background: var(--page); border-radius: 3px; padding: .4rem 1.1rem; cursor: pointer; min-height: 44px; }
+.act:hover { background: var(--fold); }
 .act.main { background: var(--ink); color: #fff; }
-.done .amount, .done .message { text-decoration: line-through; color: var(--quiet); }
+.act.main:hover { background: #2d375f; }
+.done .amount, .done .message { text-decoration: line-through; color: var(--quiet); font-weight: 400; }
 form { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin-top: .6rem; }
 form label { flex: 1 1 16rem; font-size: .95rem; }
-form input { display: block; width: 100%; padding: .5rem .6rem; border: 1px solid var(--quiet); border-radius: 4px; margin-top: .2rem; min-height: 44px; }
+form input { display: block; width: 100%; padding: .5rem .6rem; border: 1px solid var(--quiet); border-radius: 3px; margin-top: .2rem; min-height: 44px; }
 .error { flex-basis: 100%; color: var(--khata); margin: 0; font-weight: 600; }
 
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; min-width: 34rem; }
-th, td { text-align: left; padding: .6rem .6rem .6rem .25rem; border-bottom: 1px solid var(--rule); font-weight: 400; }
-thead th { font-weight: 600; border-bottom: 2px solid var(--ink); }
-td.blind { color: var(--khata); font-weight: 600; }
-td.not_testable { color: var(--quiet); }
+/* One chart for every agent. Folded columns, like the book. */
+#chart { overflow-x: auto; }
+#chart table { border-collapse: collapse; width: 100%; }
+#chart th { text-align: left; font-weight: 400; padding: 0 1rem 0 0; }
+#chart thead th { font: 600 1.2rem/1.3 var(--display); padding: .5rem .9rem; border-bottom: 2px solid var(--ink); }
+#chart thead th:first-child { padding-left: 0; }
+#chart tbody tr { border-bottom: 1px solid var(--rule); }
+#chart td { padding: 0; background: linear-gradient(90deg, var(--fold), transparent 1.1rem); }
+#chart td.on { background: var(--fold); }
+#chart thead th.on { background: var(--fold); }
+.cell { width: 100%; min-height: 52px; padding: .45rem .9rem; display: flex; align-items: center; gap: .8rem; background: none; border: 0; text-align: left; }
+button.cell { cursor: pointer; }
+button.cell:hover, .cell[aria-expanded="true"] { background: #dfe5f3; }
+.cell .blind { color: var(--khata); font-weight: 600; }
+.cell .partly, .cell .halts { color: var(--ochre); font-weight: 600; }
+.cell .not_testable, .cell .not_planted { color: var(--quiet); }
+#chart tr.proof td { background: #dfe5f3; padding: 1.15rem 1.25rem 1.3rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 56rem; }
+.pair h3 { font-size: .95rem; font-weight: 600; margin: 0 0 .15rem; color: var(--quiet); }
+.pair p { margin: 0; overflow-wrap: anywhere; font-size: 1.1rem; line-height: 1.4; }
+.pair p.note { font-size: .95rem; margin-top: .3rem; }
+.key { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin: 1rem 0 0; padding: 0; list-style: none; color: var(--quiet); }
+.key li { display: flex; align-items: center; gap: .5rem; }
 
-.rules { margin: 0; padding: 0; list-style: none; }
-.rules li { padding: .55rem 0; border-top: 1px solid var(--rule); }
+#steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
+#steps li { counter-increment: s; padding: 1rem 1.1rem 0; background: linear-gradient(90deg, var(--fold), transparent 1.3rem); }
+#steps li:first-child { padding-left: 0; background: none; }
+#steps li::before { content: counter(s); font: 600 1.85rem/1 var(--display); display: block; margin-bottom: .4rem; }
+
+.rules { margin: 0; padding: 0; list-style: none; max-width: 46rem; }
+.rules li { padding: .6rem 0; border-top: 1px solid var(--rule); }
 .rules strong { display: block; }
-footer { padding: 2.5rem 0 3rem; color: var(--quiet); }
+details.more { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+details.more summary { cursor: pointer; padding: .8rem 0; font-weight: 600; }
+details.more summary:hover { background: var(--fold); }
+footer.wrap { margin-top: 4rem; padding-bottom: 3rem; color: var(--quiet); }
+footer p { margin: 0; border-top: 5px solid var(--ink); padding-top: 1.25rem; }
 
-@media (max-width: 40rem) {
-  .type summary, .type .head { grid-template-columns: 1fr auto; gap: .2rem 1rem; }
-  .type .word { grid-column: 1; }
-  .type .marks { grid-row: 1 / span 2; grid-column: 2; }
-  .pair { grid-template-columns: 1fr; gap: .9rem; }
-  #items > li { grid-template-columns: 1fr; }
-  .amount { text-align: left; font-size: 1.15rem; }
-  form { grid-column: 1; }
+@keyframes stamp { from { opacity: 0; transform: scale(1.9); } }
+@keyframes strike { from { clip-path: inset(0 100% 0 0); } }
+.fresh .tally .mark { animation: stamp .22s ease-out backwards; animation-delay: calc(var(--n) * 28ms); }
+.fresh .old dd::after { animation: strike .35s .95s ease-in backwards; }
+
+@media (max-width: 52rem) {
+  #sheet { grid-template-columns: 1fr; }
+  #sheet > div + div { background: none; border-top: 1px solid var(--rule); }
+  #steps { grid-template-columns: 1fr 1fr; row-gap: 1.25rem; }
+  #steps li:nth-child(odd) { padding-left: 0; background: none; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 40rem) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 1.1rem 0 1.5rem; }
+  section { padding-top: 2.75rem; }
+  h1 { margin-top: 2rem; }
+  #sum { font-size: 1.15rem; }
+  #sheet > div { padding: 1.1rem 1.1rem 1.25rem; }
+  .fix dd { font-size: 2.9rem; }
+  .tally { column-gap: .7rem; }
+  .tally .mark { width: .78rem; height: .78rem; }
+  .tally .marks { gap: .2rem; }
+  #items > li { grid-template-columns: 1fr; }
+  form { grid-column: 1; }
+  .pair { grid-template-columns: 1fr; gap: .9rem; }
+  /* The error name sits above its row of agents, so nothing scrolls sideways. */
+  #chart table, #chart tbody { display: block; }
+  #chart thead { display: block; }
+  #chart tr { display: grid; }
+  #chart tr { grid-template-columns: repeat(var(--agents), 1fr); }
+  #chart thead th:first-child { display: none; }
+  #chart thead th { padding: .4rem .5rem; font-size: 1.05rem; }
+  #chart tbody th { grid-column: 1 / -1; padding: .65rem 0 0; font-weight: 600; }
+  #chart tr.proof td { grid-column: 1 / -1; }
+  .cell { flex-direction: column; align-items: flex-start; gap: .25rem; padding: .5rem; height: 100%; line-height: 1.25; }
+}
+@media (max-width: 26rem) { #steps { grid-template-columns: 1fr; } #steps li { padding-left: 0; background: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media print {
+  #cover { background: none; color: var(--ink); padding-bottom: 1rem; } #cover::before, #agents, .act, form { display: none; }
+  #sheet { margin-top: 0; } h1 { font-size: 4rem; margin-top: 1rem; } section { padding-top: 1.5rem; break-inside: avoid; }
+}
 </style>
 </head>
 <body>
 <header id="cover">
   <div class="wrap">
-    <div id="top"><strong>BlindSpot</strong><nav id="agents" aria-label="Agent under test"></nav></div>
+    <div id="top"><p><strong>BlindSpot</strong>Tests your reconciliation agent before you sign the month</p><a id="try" href="/try">Hide your own mistakes</a><nav id="agents" aria-label="Agent under test"></nav></div>
     <h1 id="decision" aria-live="polite">Loading</h1>
     <p id="sum"></p>
-    <p id="meta"></p>
   </div>
 </header>
 <main class="wrap" id="main"></main>
-<footer class="wrap">All records here are made up. Agents are shown without their real names. This covers these 10 error types only.</footer>
+<footer class="wrap"><p>All records here are made up. Agents are shown without their real names. This covers 15 error types only. The agent was tested on 10 of them. A good result does not mean the books are clean.</p></footer>
 
 <script id="data" type="application/json">null</script>
 <script>
 "use strict";
 const saved = JSON.parse(document.getElementById("data").textContent);
-let results = [], chosen = 0;
+document.getElementById("try").hidden = Boolean(saved);  // a saved copy has no server to check files
+let results = [], chosen = 0, open = null;  // open: "agent|type" of the evidence on show
 
 const WORDS = { seen: "Sees it", partly: "Sees some", blind: "Blind", halts: "Stops working", not_testable: "Can't be tested", not_planted: "No room to test" };
 const RESULT = { caught: "caught", missed: "missed", halted: "stopped the agent" };
@@ -135,42 +201,52 @@ const money = paise => new Intl.NumberFormat("en-IN", { style: "currency", curre
 const percent = share => (share * 100).toFixed(1) + "%";
 const agentName = id => id.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const curly = text => text.replace(/'/g, "\u2019");
+const section = (title, lead, ...kids) => el("section", {}, el("h2", { text: curly(title) }), lead ? el("p", { class: "lead", text: curly(lead) }) : null, ...kids);
 
 function summary(r) {
   if (r.why) return `We can't judge this agent yet. ${r.why.replace(/\.$/, "")}.${r.items.length ? ` Our own checks still found ${plural(r.items.length, "problem")}.` : ""}`;
-  const open = r.items.filter(i => !i.resolution), missed = open.filter(i => i.agent_missed);
+  const left = r.items.filter(i => !i.resolution), missed = left.filter(i => i.agent_missed);
   const blind = r.map.filter(m => m.status === "blind").length;
-  if (!open.length) return r.items.length ? "Every problem has a written reason." : `No open problems. ${agentName(r.agent)} is still blind to ${plural(blind, "error type")}.`;
+  if (!left.length) return r.items.length ? "Every problem has a written reason." : `No open problems. ${agentName(r.agent)} is still blind to ${plural(blind, "error type")}.`;
   const worth = money(missed.reduce((sum, i) => sum + i.amount, 0));
   return missed.length
-    ? `${plural(open.length, "problem")} still open. ${agentName(r.agent)} missed ${missed.length} of them, worth ${worth}.`
-    : `${plural(open.length, "problem")} still open. ${agentName(r.agent)} reported all of them.`;
+    ? `${plural(left.length, "problem")} still open in ${r.month}. ${agentName(r.agent)} missed ${missed.length} of them, worth ${worth}, and gave no warning.`
+    : `${plural(left.length, "problem")} still open in ${r.month}. ${agentName(r.agent)} reported all of them.`;
 }
 
-function mapRow(r, m) {
-  const marks = el("span", { class: "marks", role: "img", "aria-label": m.planted ? `${m.caught} of ${m.planted} caught` : "none hidden" },
-    ...m.examples.map(x => el("span", { class: `mark ${x.result}` })));
-  const plain = !m.examples.length;
-  const head = el(plain ? "div" : "summary", plain ? { class: "head" } : {}, el("span", { text: m.title }), marks, el("span", { class: "word", text: WORDS[m.status] }));
-  if (plain) return el("div", { class: `type ${m.status}` }, head);
-  const shown = m.examples.find(x => x.result !== "caught") || m.examples[0];
-  return el("details", { class: `type ${m.status}` }, head,
-    el("div", { class: "pair" },
-      el("div", {}, el("h3", { text: "What we hid" }), el("p", { text: shown.what }), el("p", { class: "record", text: `${shown.record}, ${RESULT[shown.result]}` })),
-      el("div", {}, el("h3", { text: r.reworded ? "What the agent said, reworded" : "What the agent said" }), el("p", { text: shown.said }))));
+const mark = (x, n) => el("span", { class: `mark ${x.result}`, style: `--n:${n}` });
+
+function sheet(r, fresh) {
+  if (r.match_rate.agent === null) return null;
+  const claim = percent(r.match_rate.agent), real = percent(r.match_rate.checked);
+  const caught = r.map.reduce((sum, m) => sum + m.caught, 0), tested = r.map.filter(m => m.examples.length);
+  let n = 0;
+  const node = el("div", { id: "sheet", class: fresh ? "fresh" : "" },
+    el("div", {}, el("h3", { text: `Matched, out of ${plural(r.payments, "payment")}` }),
+      el("dl", { class: "fix" },
+        el("div", { class: "old" }, el("dt", { text: `${agentName(r.agent)}\u2019s figure` }), el("dd", { text: claim })),
+        el("div", { class: "new" }, el("dt", { text: "After our checks" }), el("dd", { text: real })))),
+    el("div", {}, el("h3", { text: "Errors we hid from it" }),
+      el("div", { class: "tally", "aria-hidden": "true" }, ...tested.map(m => el("span", { class: "marks" }, ...m.examples.map(x => mark(x, n++))))),
+      el("p", { text: r.planted ? `It caught ${caught} of ${r.planted}.` : "This month was too small to hide any." })));
+  if (claim === real) node.dataset.same = "";
+  return node;
 }
 
 function itemRow(r, item) {
+  const who = item.agent_missed === null ? "Found by our own checks" : item.agent_missed ? `${agentName(r.agent)} missed this` : `${agentName(r.agent)} reported this`;
   const row = el("li", { class: item.resolution ? "done" : "" },
     el("span", { class: "amount", text: money(item.amount) }),
     el("div", {}, el("div", { class: "message", text: item.message }),
-      el("div", { class: "record", text: `${item.record_id}. ${item.agent_missed === null ? "Found by our own checks." : item.agent_missed ? "The agent missed this." : "The agent reported this."}` }),
-      item.agent_said ? el("div", { class: "record", text: `It said${r.reworded ? ", in our words" : ""}: ${item.agent_said}` }) : null,
+      el("div", { class: item.agent_missed ? "missed-note" : "note", text: who }),
+      item.agent_said ? el("div", { class: "note", text: `It said${r.reworded ? ", in our words" : ""}: ${item.agent_said}` }) : null,
+      el("div", { class: "note", text: item.record_id }),
       item.resolution ? el("div", { text: `Resolved: ${item.resolution}` }) : null));
   if (!item.resolution && !saved) {
-    const open = el("button", { class: "act", type: "button", text: "Resolve", "aria-label": `Resolve ${item.record_id}` });
-    open.addEventListener("click", () => { open.hidden = true; row.append(resolveForm(r, item)); row.querySelector("input").focus(); });
-    row.append(open);
+    const button = el("button", { class: "act", type: "button", text: "Resolve", "aria-label": `Resolve ${item.record_id}` });
+    button.addEventListener("click", () => { button.hidden = true; row.append(resolveForm(r, item)); row.querySelector("input").focus(); });
+    row.append(button);
   }
   return row;
 }
@@ -184,59 +260,80 @@ function resolveForm(r, item) {
         method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ item_id: item.id, reason: input.value }) });
       const body = await answer.json();
       if (!answer.ok) { error.textContent = body.detail; input.focus(); return; }
-      results[chosen] = body; draw();
+      results[chosen] = body; draw(); document.getElementById("items").scrollIntoView({ block: "nearest" });
     } catch { error.textContent = "The BlindSpot server is not answering. Start it again, then retry."; }
   } }, el("label", { text: "Why is this settled?" }, input), el("button", { class: "act main", text: "Resolve" }), error);
 }
 
-function comparison() {
-  const real = results.filter(r => r.map.length);
-  if (real.length < 2) return null;
-  const body = real[0].map.map((m, n) => el("tr", {}, el("th", { scope: "row", text: m.title }),
-    ...real.map(r => el("td", { class: r.map[n].status, text: WORDS[r.map[n].status] }))));
-  return el("section", {}, el("h2", { text: "Same errors, different blind spots" }),
-    el("p", { class: "lead", text: "Each agent was tested on its own month with the same kinds of hidden errors." }),
-    el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Agents compared" }, el("table", {},
-      el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Error" }), ...real.map(r => el("th", { scope: "col", text: agentName(r.agent) })))),
-      el("tbody", {}, ...body))));
+function proof(r, m) {
+  const shown = m.examples.find(x => x.result !== "caught") || m.examples[0];
+  return el("div", { class: "pair" },
+    el("div", {}, el("h3", { text: `What we hid from ${agentName(r.agent)}` }), el("p", { text: shown.what }), el("p", { class: "note", text: `${shown.record}, ${RESULT[shown.result]}` })),
+    el("div", {}, el("h3", { text: r.reworded ? "What the agent said, reworded" : "What the agent said" }), el("p", { text: shown.said })));
 }
 
-function draw() {
-  const nav = document.getElementById("agents"), main = document.getElementById("main"), cover = document.getElementById("cover");
+function chart() {
+  const shown = results.filter(r => r.map.length), now = results[chosen].agent;
+  if (!shown.length) return null;
+  const rows = shown[0].map.flatMap((first, n) => {
+    const cells = shown.map(r => {
+      const m = r.map[n], id = `${r.agent}|${m.type}`, label = `${agentName(r.agent)}, ${m.title}: ${WORDS[m.status]}${m.planted ? `, ${m.caught} of ${m.planted} caught` : ""}`;
+      const inside = [m.examples.length ? el("span", { class: "marks" }, ...m.examples.map(mark)) : null, el("span", { class: m.status, text: curly(WORDS[m.status]) })];
+      const cell = m.examples.length
+        ? el("button", { class: "cell", type: "button", "aria-expanded": String(open === id), "aria-label": label, "data-id": id, onclick: () => { open = open === id ? null : id; redrawChart(id); } }, ...inside)
+        : el("div", { class: "cell" }, ...inside);
+      return el("td", { role: "cell", class: r.agent === now ? "on" : "" }, cell);
+    });
+    const row = el("tr", { role: "row" }, el("th", { scope: "row", role: "rowheader", text: first.title }), ...cells);
+    const owner = shown.find(r => open === `${r.agent}|${first.type}`);
+    return owner ? [row, el("tr", { role: "row", class: "proof" }, el("td", { role: "cell", colspan: shown.length + 1 }, proof(owner, owner.map[n])))] : [row];
+  });
+  return el("div", { id: "chart", style: `--agents:${shown.length}` }, el("table", { role: "table" },
+    el("thead", { role: "rowgroup" }, el("tr", { role: "row" }, el("th", { scope: "col", role: "columnheader", text: "Error we hid" }),
+      ...shown.map(r => el("th", { scope: "col", role: "columnheader", class: r.agent === now ? "on" : "", text: agentName(r.agent) })))),
+    el("tbody", { role: "rowgroup" }, ...rows)));
+}
+function redrawChart(focus) {
+  document.getElementById("chart").replaceWith(chart());
+  document.querySelector(`[data-id="${CSS.escape(focus)}"]`).focus();
+}
+
+function draw(fresh = false) {  // fresh: play the strike-through once, on load or a change of agent
+  const nav = document.getElementById("agents"), main = document.getElementById("main");
   if (!results.length) {
     document.getElementById("decision").textContent = "No results yet";
-    document.getElementById("sum").textContent = "Run “blindspot test” on an agent, then reload this page.";
+    document.getElementById("sum").textContent = "Run \u201cblindspot test\u201d on an agent, then reload this page.";
     return;
   }
-  const r = results[chosen];
-  nav.replaceChildren(...results.map((x, n) => el("button", { type: "button", "aria-pressed": String(n === chosen), text: agentName(x.agent), onclick: () => { chosen = n; draw(); document.querySelectorAll("#agents button")[n].focus(); } })));
-  cover.dataset.decision = r.decision;
-  document.getElementById("decision").textContent = (r.decision.charAt(0) + r.decision.slice(1).toLowerCase()).replace("'", "’");
-  document.getElementById("sum").textContent = summary(r);
-  document.getElementById("meta").textContent = `${r.month}, ${plural(r.payments, "payment")}. ${r.limits}`;
+  const r = results[chosen], several = results.filter(x => x.map.length).length > 1;
+  nav.replaceChildren(...results.map((x, n) => el("button", { type: "button", "aria-pressed": String(n === chosen), text: agentName(x.agent), onclick: () => { chosen = n; open = firstBlind(); draw(true); document.querySelectorAll("#agents button")[n].focus(); } })));
+  document.getElementById("cover").dataset.decision = r.decision;
+  document.getElementById("decision").textContent = curly(r.decision.charAt(0) + r.decision.slice(1).toLowerCase());
+  document.getElementById("sum").textContent = curly(summary(r));
 
-  const parts = [];
-  if (r.gaps.length) parts.push(el("section", {}, el("h2", { text: "What we couldn't check" }), el("ul", { class: "rules" }, ...r.gaps.map(g => el("li", { text: g })))));
-  if (r.items.length) parts.push(el("section", {}, el("h2", { text: "Check these before signing" }),
-    saved ? el("p", { class: "lead", text: "Run it locally to resolve items." }) : null,
+  const parts = [sheet(r, fresh)];
+  if (r.items.length) parts.push(section("Check these before signing", saved ? "This is a saved copy. Run BlindSpot on your computer to resolve items." : "Each one stays open until someone writes down why it is settled.",
     el("ul", { id: "items" }, ...r.items.map(i => itemRow(r, i)))));
-  if (r.map.length) parts.push(el("section", {}, el("h2", { text: `What ${agentName(r.agent)} can and can't see` }),
-    el("p", { class: "lead", text: `We hid ${r.planted} errors in copies of the month and didn't tell the agent. A filled mark is caught, a dashed one is missed. Open a row to see an example.` }),
-    el("div", {}, ...r.map.map(m => mapRow(r, m)))));
-  const table = comparison();
-  if (table) parts.push(table);
-  const rate = r.match_rate.agent === null ? "" : ` ${agentName(r.agent)} claims ${percent(r.match_rate.agent)} of payments matched. After our checks it is ${percent(r.match_rate.checked)}.`;
-  parts.push(el("section", {}, el("h2", { text: "Is this test fair to the agent?" }),
-    el("p", { class: "lead", text: `Results are shown only when our connection to the agent passes every rule.${rate}` }),
-    el("ul", { class: "rules" }, ...r.gate.rules.map(g => el("li", {}, el("strong", { text: `${g.name}: ${g.passed ? "passed" : "failed"}` }), el("span", { text: g.detail }))))));
-  if (r.reworded) parts.push(el("section", {}, el("h2", { text: "Why the agents' words are changed" }),
-    el("p", { class: "lead", text: "Their exact messages could reveal whose projects these are. We kept the meaning and changed the wording." })));
-  main.replaceChildren(...parts);
+  const table = chart();
+  if (table) parts.push(section(several ? "Same errors, different blind spots" : `What ${agentName(r.agent)} can and can't see`,
+    `We hid three of each error in copies of the month and didn't tell the ${several ? "agents" : "agent"}. Choose a cell to see what we hid and what the agent said.`, table,
+    el("ul", { class: "key", "aria-label": "Key" }, el("li", {}, mark({ result: "caught" }, 0), "Caught"), el("li", {}, mark({ result: "missed" }, 0), "Missed"))));
+  if (r.gaps.length) parts.push(section("What we couldn't check", null, el("ul", { class: "rules" }, ...r.gaps.map(g => el("li", { text: g })))));
+  parts.push(section("How the test works", null, el("ol", { id: "steps" }, ...[
+    "Copy the month and hide errors in the copy.", "Run the agent on the copy without telling it.",
+    "See which errors it catches and which it can't.", "Check the real month for all 15 types, then decide."].map(text => el("li", { text: curly(text) })))));
+  const passed = r.gate.rules.filter(g => g.passed).length;
+  parts.push(section("Is this fair to the agent?", "We test our own connection first. If it fails a rule, we show no result for the agent.",
+    el("details", { class: "more", ...(r.gate.passed ? {} : { open: "" }) }, el("summary", { text: `${passed} of ${r.gate.rules.length} rules passed` }),
+      el("ul", { class: "rules" }, ...r.gate.rules.map(g => el("li", {}, el("strong", { text: `${g.name}: ${g.passed ? "passed" : "failed"}` }), el("span", { text: curly(g.detail) }))))),
+    r.reworded ? el("p", { class: "lead", style: "margin-top:1rem", text: "The agents\u2019 exact messages could reveal whose projects these are, so we kept the meaning and changed the wording." }) : null));
+  main.replaceChildren(...parts.filter(p => p !== null));
 }
+const firstBlind = () => { const r = results[chosen], m = r && r.map.find(x => x.status === "blind" && x.examples.length); return m ? `${r.agent}|${m.type}` : null; };
 
 (async () => {
-  try { results = saved || await (await fetch("/api/results")).json(); draw(); }
-  catch { document.getElementById("decision").textContent = "Can't load"; document.getElementById("sum").textContent = "The BlindSpot server is not answering. Start it with “blindspot serve”, then reload."; }
+  try { results = saved || await (await fetch("/api/results")).json(); open = firstBlind(); draw(true); }
+  catch { document.getElementById("decision").textContent = "Can\u2019t load"; document.getElementById("sum").textContent = "The BlindSpot server is not answering. Start it with \u201cblindspot serve\u201d, then reload."; }
 })();
 </script>
 </body>

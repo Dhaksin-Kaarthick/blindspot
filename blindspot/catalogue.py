@@ -1,4 +1,4 @@
-"""The ten error types BlindSpot knows: how to find each one, and how to hide one in a copy."""
+"""The error types BlindSpot knows: ten it can also hide in a copy to test an agent, and five it only checks for."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -9,12 +9,13 @@ from functools import cached_property
 from random import Random
 
 from .generate import new_id, new_utr, refund_line
-from .month import Line, Month, Payment, Refund, Settlement, gst_on, rupees
+from .month import BankLine, Line, Month, Payment, Refund, Settlement, gst_on, rupees
 
 WAIT_BANK_DAYS = 4
 WAIT_SETTLE_DAYS = 7
 ROUNDING = 100
 FEE_ROUNDING = 2
+PAID = frozenset({"paid", "partially_refunded", "refunded"})  # order statuses that say money came in
 
 
 @dataclass(frozen=True)
@@ -35,10 +36,16 @@ class Planted:
 
 
 @dataclass(frozen=True)
-class ErrorType:
+class MonthCheck:
+    """An error we look for in the real month."""
     key: str
     title: str
     check: Callable[[Month], list[Finding]]
+
+
+@dataclass(frozen=True)
+class ErrorType(MonthCheck):
+    """An error we can also hide in a copy, to see if an agent finds it."""
     plant: Callable[..., tuple[Month, Planted]]
 
 
@@ -60,6 +67,17 @@ class View:
         for r in self.month.refunds or ():
             out[r.payment_id] += r.amount
         return out
+
+    @cached_property
+    def payments_of(self) -> dict[str, list[Payment]]:
+        out: dict[str, list[Payment]] = defaultdict(list)
+        for p in self.month.payments:
+            out[p.order_id].append(p)
+        return out
+
+    def given_back(self, payment_id: str) -> int:
+        """Refunds can be on the merchant's list before they are deducted, or deducted when there is no list."""
+        return max(self.listed_refunds[payment_id], -sum(l.gross for l in self.refunded[payment_id]))
 
     def around_settlement(self, s: Settlement) -> frozenset[str]:
         lines = self.month.lines_of(s.id)
@@ -166,6 +184,68 @@ def _settled_less(v: View) -> Iterator[Hit]:
         if lost > FEE_ROUNDING:
             yield payment_id, v.around_payment(payment_id), lost, \
                 f"{rupees(lost)} is missing after the fee and GST were taken off"
+
+
+def _order_overpaid(v: View) -> Iterator[Hit]:
+    for o in v.month.orders:
+        taken = [p for p in v.payments_of[o.id] if p.status == "captured"]
+        total = sum(p.amount for p in taken)
+        extra = total - o.amount - sum(v.given_back(p.id) for p in taken)
+        if taken and extra > 0:
+            times = f" in {len(taken)} payments" if len(taken) > 1 else ""
+            yield taken[-1].id, _around_order(v, o.id), extra, \
+                f"The customer was charged {rupees(total)}{times} for a {rupees(o.amount)} order, {rupees(extra)} too much"
+
+
+def _order_underpaid(v: View) -> Iterator[Hit]:
+    for o in v.month.orders:
+        taken = [p for p in v.payments_of[o.id] if p.status == "captured"]
+        total = sum(p.amount for p in taken)
+        if o.status in PAID and taken and total < o.amount:
+            yield taken[-1].id, _around_order(v, o.id), o.amount - total, \
+                f"The order is marked paid, but only {rupees(total)} of {rupees(o.amount)} was paid"
+
+
+def _order_unpaid(v: View) -> Iterator[Hit]:
+    for o in v.month.orders:
+        tries = v.payments_of[o.id]
+        if o.status not in PAID or any(p.status == "captured" or v.paid[p.id] for p in tries):
+            continue  # a failed payment that was settled is reported as that
+        if not tries and (v.month.as_of - o.created_on).days <= WAIT_BANK_DAYS:
+            continue  # its payment may be in next month's records
+        why = "every payment for it failed" if tries else "there is no payment for it"
+        yield tries[-1].id if tries else o.id, _around_order(v, o.id), o.amount, \
+            f"The {rupees(o.amount)} order is marked paid, but {why}"
+
+
+def _around_order(v: View, order_id: str) -> frozenset[str]:
+    return frozenset({order_id}).union(*(v.around_payment(p.id) for p in v.payments_of[order_id]))
+
+
+def _settled_more(v: View) -> Iterator[Hit]:
+    for payment_id, lines in v.paid.items():
+        p = v.payments.get(payment_id)
+        for l in lines:
+            if p and l.gross > p.amount:
+                yield payment_id, v.around_payment(payment_id), l.gross - p.amount, \
+                    f"The customer paid {rupees(p.amount)} but {rupees(l.gross)} was settled, so the difference may be taken back"
+
+
+def _unmatched_credits(month: Month) -> Iterator[tuple[BankLine, bool]]:
+    """Razorpay money in the bank that no settlement explains, and whether it may belong to last month."""
+    matched = {b.id for s in month.settlements for b in month.bank_for(s)}
+    unreferenced = [month.net(s.id) for s in month.settlements if not s.utr]
+    for b in month.bank:
+        if (b.id not in matched and b.amount > 0 and "razorpay" in b.narration.casefold()
+                and not any(abs(b.amount - net) <= ROUNDING for net in unreferenced)):
+            yield b, (b.posted_on - month.as_of.replace(day=1)).days <= WAIT_BANK_DAYS
+
+
+def _bank_unmatched(v: View) -> Iterator[Hit]:
+    for b, last_month in _unmatched_credits(v.month):
+        if not last_month:  # gaps() says so
+            yield b.id, frozenset({b.id}), b.amount, \
+                f"The bank received {rupees(b.amount)} from Razorpay on {b.posted_on}, but no settlement explains it"
 
 
 # --- Hiding errors. Amounts here are worked out from the change made, never by asking the checks above. ---
@@ -300,7 +380,7 @@ def _plant_settled_less(month, payment_id, rng, *, other_settlement=None):
     return _on_payment("settled_less", t.with_line(gross, fee, gst_on(fee)), payment_id, t.line.gross - gross)
 
 
-def _type(key: str, title: str, hits: Callable[[View], Iterator[Hit]], plant: Callable) -> ErrorType:
+def _checker(key: str, hits: Callable[[View], Iterator[Hit]]) -> Callable[[Month], list[Finding]]:
     def check(month: Month) -> list[Finding]:
         found: dict[str, Finding] = {}
         for record, related, amount, message in hits(View(month)):
@@ -308,7 +388,11 @@ def _type(key: str, title: str, hits: Callable[[View], Iterator[Hit]], plant: Ca
                 related, amount, message = old.related | related, old.amount + amount, f"{old.message}. {message}"
             found[record] = Finding(key, record, related, amount, message)
         return list(found.values())
-    return ErrorType(key, title, check, plant)
+    return check
+
+
+def _type(key: str, title: str, hits: Callable[[View], Iterator[Hit]], plant: Callable) -> ErrorType:
+    return ErrorType(key, title, _checker(key, hits), plant)
 
 
 CATALOGUE: dict[str, ErrorType] = {t.key: t for t in (
@@ -324,9 +408,18 @@ CATALOGUE: dict[str, ErrorType] = {t.key: t for t in (
     _type("settled_less", "Settled for less than paid", _settled_less, _plant_settled_less),
 )}
 
+# Looked for in the real month only. They are never hidden, so no agent is judged on them.
+MONTH_ONLY: dict[str, MonthCheck] = {key: MonthCheck(key, title, _checker(key, hits)) for key, title, hits in (
+    ("order_overpaid", "Customer charged too much", _order_overpaid),
+    ("order_underpaid", "Order not paid in full", _order_underpaid),
+    ("order_unpaid", "Order marked paid without payment", _order_unpaid),
+    ("settled_more", "Settled for more than paid", _settled_more),
+    ("bank_unmatched", "Bank credit with no settlement", _bank_unmatched),
+)}
+
 
 def run_checks(month: Month) -> list[Finding]:
-    return [finding for kind in CATALOGUE.values() for finding in kind.check(month)]
+    return [finding for kind in (*CATALOGUE.values(), *MONTH_ONLY.values()) for finding in kind.check(month)]
 
 
 def gaps(month: Month) -> list[str]:
@@ -347,6 +440,9 @@ def gaps(month: Month) -> list[str]:
     unreferenced = sum(not s.utr for s in month.settlements)
     if unreferenced:
         out.append(f"{unreferenced} settlement(s) have no bank reference, so they could not be matched to the bank.")
+    early = sum(last_month for _, last_month in _unmatched_credits(month))
+    if early:
+        out.append(f"{early} Razorpay bank credit(s) early in the month match no settlement. They may belong to last month.")
     return out
 
 
