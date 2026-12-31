@@ -1,0 +1,12 @@
+# Media, builds and one-off timing scripts stay out of git.
+*.mp4
+*.srt
+upload/
+blindspot/*
+!blindspot/template.tpl
+!blindspot/phrases.json
+!blindspot/build.py
+!blindspot/capture.mjs
+!blindspot/package.json
+!blindspot/hyperframes.json
+!blindspot/meta.json

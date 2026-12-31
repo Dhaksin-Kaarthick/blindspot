@@ -1,0 +1,368 @@
+[
+{
+"scene": 1,
+"text": "Okay,",
+"start": 0,
+"end": 0.51
+},
+{
+"scene": 1,
+"text": "so here's a month of payments.",
+"start": 0.63,
+"end": 2.47
+},
+{
+"scene": 1,
+"text": "Two hundred and fourteen of them.",
+"start": 2.75,
+"end": 4.45
+},
+{
+"scene": 1,
+"text": "An AI agent checked them all,",
+"start": 4.81,
+"end": 6.73
+},
+{
+"scene": 1,
+"text": "and for most of them it said...",
+"start": 6.99,
+"end": 8.41
+},
+{
+"scene": 1,
+"text": "matched.",
+"start": 8.87,
+"end": 9.32
+},
+{
+"scene": 1,
+"text": "Full confidence.",
+"start": 9.61,
+"end": 10.59
+},
+{
+"scene": 2,
+"text": "But look at this one.",
+"start": 11.15,
+"end": 12.04
+},
+{
+"scene": 2,
+"text": "It was settled twice.",
+"start": 12.37,
+"end": 13.68
+},
+{
+"scene": 2,
+"text": "And this refund?",
+"start": 14.07,
+"end": 14.89
+},
+{
+"scene": 2,
+"text": "Taken twice.",
+"start": 15.31,
+"end": 16.26
+},
+{
+"scene": 2,
+"text": "The agent never noticed.",
+"start": 16.5,
+"end": 17.93
+},
+{
+"scene": 3,
+"text": "Now imagine you're the finance head,",
+"start": 18.41,
+"end": 20.38
+},
+{
+"scene": 3,
+"text": "and you have to sign this month.",
+"start": 20.52,
+"end": 21.91
+},
+{
+"scene": 3,
+"text": "How do you know what your agent can't see?",
+"start": 22.35,
+"end": 24.4
+},
+{
+"scene": 3,
+"text": "That's why I built BlindSpot.",
+"start": 25.13,
+"end": 26.79
+},
+{
+"scene": 4,
+"text": "It works like a surprise test.",
+"start": 27.15,
+"end": 28.72
+},
+{
+"scene": 4,
+"text": "It takes a copy of your month,",
+"start": 28.94,
+"end": 30.57
+},
+{
+"scene": 4,
+"text": "so the real records are never touched.",
+"start": 30.68,
+"end": 32.74
+},
+{
+"scene": 4,
+"text": "Then it hides thirty mistakes in that copy.",
+"start": 32.94,
+"end": 35.41
+},
+{
+"scene": 4,
+"text": "Wrong fees,",
+"start": 35.47,
+"end": 35.79
+},
+{
+"scene": 4,
+"text": "missing bank credits,",
+"start": 36.22,
+"end": 37.64
+},
+{
+"scene": 4,
+"text": "refunds taken twice.",
+"start": 37.69,
+"end": 39.53
+},
+{
+"scene": 4,
+"text": "And then it runs your agent on it...",
+"start": 39.7,
+"end": 41.88
+},
+{
+"scene": 4,
+"text": "without telling it anything.",
+"start": 42.16,
+"end": 43.59
+},
+{
+"scene": 4,
+"text": "Whatever the agent misses,",
+"start": 44.02,
+"end": 45.5
+},
+{
+"scene": 4,
+"text": "that's its blind spot.",
+"start": 45.75,
+"end": 47.0
+},
+{
+"scene": 5,
+"text": "I tried it on three real,",
+"start": 47.47,
+"end": 49.12
+},
+{
+"scene": 5,
+"text": "open-source agents.",
+"start": 49.21,
+"end": 51.17
+},
+{
+"scene": 5,
+"text": "Agent A caught only fifteen out of thirty.",
+"start": 51.17,
+"end": 53.65
+},
+{
+"scene": 5,
+"text": "Agent B missed every single wrong GST.",
+"start": 53.74,
+"end": 57.17
+},
+{
+"scene": 5,
+"text": "And Agent C never noticed when the money didn't reach the bank.",
+"start": 57.3,
+"end": 60.68
+},
+{
+"scene": 5,
+"text": "Three agents,",
+"start": 61.17,
+"end": 61.93
+},
+{
+"scene": 5,
+"text": "three different blind spots.",
+"start": 62.12,
+"end": 63.55
+},
+{
+"scene": 6,
+"text": "Then it checks your real month too.",
+"start": 63.95,
+"end": 65.97
+},
+{
+"scene": 6,
+"text": "Agent A said ninety percent matched.",
+"start": 66.45,
+"end": 68.78
+},
+{
+"scene": 6,
+"text": "After our checks,",
+"start": 69.01,
+"end": 70.05
+},
+{
+"scene": 6,
+"text": "it's closer to eighty-four.",
+"start": 70.12,
+"end": 71.36
+},
+{
+"scene": 6,
+"text": "So BlindSpot says,",
+"start": 71.79,
+"end": 72.85
+},
+{
+"scene": 6,
+"text": "don't sign.",
+"start": 73.04,
+"end": 73.66
+},
+{
+"scene": 6,
+"text": "Not yet.",
+"start": 74.03,
+"end": 75.03
+},
+{
+"scene": 6,
+"text": "Every problem stays open until someone writes down why it's settled.",
+"start": 75.19,
+"end": 79.27
+},
+{
+"scene": 7,
+"text": "And you can try this yourself.",
+"start": 79.39,
+"end": 80.79
+},
+{
+"scene": 7,
+"text": "Download the sample month,",
+"start": 81.11,
+"end": 82.36
+},
+{
+"scene": 7,
+"text": "hide your own mistakes,",
+"start": 82.55,
+"end": 83.74
+},
+{
+"scene": 7,
+"text": "and drop the file back in.",
+"start": 83.79,
+"end": 85.0
+},
+{
+"scene": 7,
+"text": "When I tried it,",
+"start": 85.39,
+"end": 86.34
+},
+{
+"scene": 7,
+"text": "I marked a paid order as not paid...",
+"start": 86.48,
+"end": 88.59
+},
+{
+"scene": 7,
+"text": "and it missed it.",
+"start": 88.92,
+"end": 89.78
+},
+{
+"scene": 7,
+"text": "So I added a check.",
+"start": 90.04,
+"end": 91.46
+},
+{
+"scene": 7,
+"text": "Now it catches that one too.",
+"start": 91.78,
+"end": 93.26
+},
+{
+"scene": 8,
+"text": "I want to be honest about a few things.",
+"start": 93.79,
+"end": 95.84
+},
+{
+"scene": 8,
+"text": "No AI makes the decision here.",
+"start": 96.2,
+"end": 98.01
+},
+{
+"scene": 8,
+"text": "It's fixed rules.",
+"start": 98.31,
+"end": 99.38
+},
+{
+"scene": 8,
+"text": "And it looks for sixteen kinds of mistakes,",
+"start": 99.54,
+"end": 102.16
+},
+{
+"scene": 8,
+"text": "not every mistake there is.",
+"start": 102.31,
+"end": 103.91
+},
+{
+"scene": 8,
+"text": "So a clean result doesn't mean clean books.",
+"start": 104.22,
+"end": 107.03
+},
+{
+"scene": 9,
+"text": "But at least you'll know where not to trust the machine.",
+"start": 107.35,
+"end": 109.84
+},
+{
+"scene": 9,
+"text": "This is BlindSpot.",
+"start": 110.41,
+"end": 111.64
+},
+{
+"scene": 9,
+"text": "Go on...",
+"start": 112.01,
+"end": 112.39
+},
+{
+"scene": 9,
+"text": "try to fool it.",
+"start": 112.72,
+"end": 113.43
+}
+]

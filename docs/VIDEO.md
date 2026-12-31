@@ -1,5 +1,7 @@
 # Five-minute video
 
+This was the first plan. The finished video runs 1:57, and its script and scenes are in [video/](../video/README.md).
+
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | An agent's answer, reworded: "The amounts agree exactly. Confidence 1.00." | "This agent is certain. It is also wrong: the GST on this fee is 28%, not 18%." |
